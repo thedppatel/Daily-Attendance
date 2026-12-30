@@ -2240,8 +2240,10 @@
       var captureEl = document.getElementById(captureDivId);
       var origCss = captureEl.style.cssText;
       captureEl.style.boxSizing = "border-box";
-      captureEl.style.padding = "14px";
       captureEl.style.overflow = "visible";
+      var captureW = Math.max(captureEl.scrollWidth, captureEl.offsetWidth, 480);
+      captureEl.style.width = captureW + "px";
+      captureEl.style.maxWidth = "none";
       if (captureDivId === 'dashboardCaptureArea') {
         captureEl.style.maxWidth = "480px";
         captureEl.style.width = "100%";
@@ -2256,7 +2258,7 @@
           backgroundColor: "#ffffff",
           scrollX: 0,
           scrollY: -window.scrollY,
-          windowWidth: document.documentElement.clientWidth,
+          windowWidth: captureW + 40,
           onclone: function(clonedDoc) {
             if (captureDivId === 'dashboardCaptureArea') {
               var c1 = document.getElementById('dashTrendCanvas'), cc1 = clonedDoc.getElementById('dashTrendCanvas');
@@ -2268,6 +2270,12 @@
         });
 
         captureEl.style.cssText = origCss;
+        var padded = document.createElement("canvas");
+        padded.width = canvas.width + 48; padded.height = canvas.height + 48;
+        var pctx = padded.getContext("2d");
+        pctx.fillStyle = "#ffffff"; pctx.fillRect(0, 0, padded.width, padded.height);
+        pctx.drawImage(canvas, 24, 24);
+        canvas = padded;
 
         canvas.toBlob(async function(blob) {
           shareBtn.innerHTML = orig;
