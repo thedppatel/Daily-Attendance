@@ -1822,7 +1822,7 @@
 
     function shareSchoolRowWhatsApp(schEncoded) {
       var sch = JSON.parse(decodeURIComponent(schEncoded));
-      var text = "નમસ્તે આચાર્યશ્રી,\n\n*" + sch.name + "* (DISE: " + sch.dise + ") માટે દૈનિક હાજરી પત્રક વેબ એપ તૈયાર છે.\n\n🔑 એડમિન PIN: *" + (sch.pin || "1234") + "*\n🔗 વેબ એપ લિંક:\n" + sch.directUrl;
+      var text = "નમસ્તે આચાર્યશ્રી,\n\n*" + sch.name + "* (DISE: " + sch.dise + ") માટે દૈનિક હાજરી પત્રક વેબ એપ તૈયાર છે.\n\n🔑 એડમિન PIN: *" + (sch.pin || "1234") + "*\n🔗 વેબ એપ લિંક:\n" + sch.directUrl + "\n\n📌 લિંક ખોલી સીધી હાજરી ભરી શકાશે. ધોરણ-વર્ગ સેટ કરવા PIN થી એડમિન લોગિન કરો. Google Sheet બનાવવાની જરૂર નથી — DATA પત્રકમાં 'Google Sheet માં સિંક કરો' દબાવતાં શીટ આપોઆપ બની જશે.";
       openNativeWhatsAppText(text);
     }
 
@@ -1954,7 +1954,9 @@
       } else { prompt("લિંક કોપી કરો:", url); }
     }
     function shareSchoolLinkWhatsAppDirect() {
-      var text = "નમસ્તે આચાર્યશ્રી,\n\nતમારી શાળા (" + document.getElementById('succSchoolNameText').innerText + ") માટે દૈનિક હાજરી પત્રક વેબ એપ તૈયાર થઈ ગઈ છે.\n\nલિંક:\n" + document.getElementById('succDirectUrlInput').value;
+      var pinEl = document.getElementById('newSchoolPin');
+      var pin = (pinEl && pinEl.value.trim()) ? pinEl.value.trim() : "1234";
+      var text = "નમસ્તે આચાર્યશ્રી,\n\nતમારી શાળા (" + document.getElementById('succSchoolNameText').innerText + ") માટે દૈનિક હાજરી પત્રક વેબ એપ તૈયાર થઈ ગઈ છે.\n\n🔑 એડમિન PIN: *" + pin + "*\n🔗 વેબ એપ લિંક:\n" + document.getElementById('succDirectUrlInput').value + "\n\n📌 લિંક ખોલી સીધી હાજરી ભરી શકાશે. ધોરણ-વર્ગ સેટ કરવા PIN થી એડમિન લોગિન કરો. Google Sheet બનાવવાની જરૂર નથી — DATA પત્રકમાં 'Google Sheet માં સિંક કરો' દબાવતાં શીટ આપોઆપ બની જશે.";
       openNativeWhatsAppText(text);
     }
 
