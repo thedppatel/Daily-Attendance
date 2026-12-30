@@ -2421,20 +2421,111 @@
       if (currentTotalMonthDays > 0) document.getElementById('avgHolidays').value = Math.max(0, currentTotalMonthDays - wDays);
       if (currentAvgData && currentAvgData.length > 0) renderAverageTable(currentAvgData, currentAvgMonth);
     }
+    /* ===== માસિક ગણતરી હવે અહીં જ (index.html માં) થાય છે.
+       Code.gs બદલવાની જરૂર નથી; સર્વર પાસેથી ફક્ત કાચો ડેટા આવે છે. ===== */
+    function parseAnyDateClient(str){
+      if(!str) return null; str=String(str).trim();
+      var m=str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if(m) return new Date(+m[1],+m[2]-1,+m[3]);
+      m=str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if(m) return new Date(+m[3],+m[2]-1,+m[1]);
+      var d=new Date(str); return isNaN(d)?null:d;
+    }
+    function computeMonthlyClient(db, monthVal){
+      var ty=+monthVal.split("-")[0], tm=+monthVal.split("-")[1]-1;
+      var totalDays=new Date(ty,tm+1,0).getDate();
+      var today=new Date(); today.setHours(23,59,59,999);
+      var monthEnd=new Date(ty,tm,totalDays,23,59,59,999);
+      var endLimit=monthEnd<today?monthEnd:today;
+      var days=[];
+      var hist=db.history||{};
+      Object.keys(hist).forEach(function(ymd){
+        var d=parseAnyDateClient(ymd);
+        if(d&&d.getFullYear()===ty&&d.getMonth()===tm)
+          days.push({ymd:ymd,dateObj:d,entries:(hist[ymd]&&hist[ymd].entries)||{}});
+      });
+      if(db.liveDate&&db.liveEntries&&Object.keys(db.liveEntries).length){
+        var ld=parseAnyDateClient(db.liveDate);
+        if(ld&&ld.getFullYear()===ty&&ld.getMonth()===tm){
+          var lymd=ld.getFullYear()+"-"+String(ld.getMonth()+1).padStart(2,"0")+"-"+String(ld.getDate()).padStart(2,"0");
+          if(!days.some(function(x){return x.ymd===lymd;})) days.push({ymd:lymd,dateObj:ld,entries:db.liveEntries});
+        }
+      }
+      days.sort(function(a,b){return a.dateObj-b.dateObj;});
+      var agg={},heatmap={},dayStatus={};
+      days.forEach(function(day){
+        var regT=0,preT=0,filled=0,total=0;
+        Object.keys(day.entries).forEach(function(g){
+          var e=day.entries[g]; total++;
+          if(!agg[g])agg[g]={sumBoys:0,sumGirls:0};
+          agg[g].sumBoys+=Number(e.preBoys)||0; agg[g].sumGirls+=Number(e.preGirls)||0;
+          regT+=(Number(e.regBoys)||0)+(Number(e.regGirls)||0);
+          preT+=(Number(e.preBoys)||0)+(Number(e.preGirls)||0);
+          if((e.preBoys!==""&&e.preBoys!=null)||(e.preGirls!==""&&e.preGirls!=null))filled++;
+        });
+        if(regT>0)heatmap[day.ymd]=Number(((preT/regT)*100).toFixed(2));
+        dayStatus[day.ymd]=filled===0?"HOLIDAY":(filled<total?"PARTIAL":"FILLED");
+      });
+      function regOn(day,g){var e=day.entries[g];return e?{b:Number(e.regBoys)||0,g:Number(e.regGirls)||0}:null;}
+      var result=[],p={sB:0,sG:0,eB:0,eG:0,sumB:0,sumG:0},u={sB:0,sG:0,eB:0,eG:0,sumB:0,sumG:0},hasUpper=false;
+      (db.classes&&db.classes.length?db.classes:Object.keys(agg)).forEach(function(g){
+        var s={b:0,g:0};
+        for(var i=0;i<days.length;i++){var r=regOn(days[i],g);if(r&&(r.b+r.g)>0){s=r;break;}}
+        var en=s;
+        for(var j=days.length-1;j>=0;j--){if(days[j].dateObj>endLimit)continue;var r2=regOn(days[j],g);if(r2&&(r2.b+r2.g)>0){en=r2;break;}}
+        var admB=0,admG=0,leftB=0,leftG=0,prev=null;
+        days.forEach(function(day){if(day.dateObj>endLimit)return;var r=regOn(day,g);if(!r||(r.b+r.g)===0)return;
+          if(prev){var db2=r.b-prev.b,dg2=r.g-prev.g;
+            if(db2>0)admB+=db2;else leftB+=-db2;
+            if(dg2>0)admG+=dg2;else leftG+=-dg2;}
+          prev=r;});
+        var sumB=agg[g]?agg[g].sumBoys:0,sumG=agg[g]?agg[g].sumGirls:0;
+        result.push({grade:g,sumBoys:sumB,sumGirls:sumG,startBoys:s.b,startGirls:s.g,startTotal:s.b+s.g,
+          endBoys:en.b,endGirls:en.g,endTotal:en.b+en.g,
+          admittedBoys:admB,admittedGirls:admG,leftBoys:leftB,leftGirls:leftG});
+        var t=/૬|૭|૮|6|7|8/.test(g)?u:p; if(t===u)hasUpper=true;
+        t.sB+=s.b;t.sG+=s.g;t.eB+=en.b;t.eG+=en.g;t.sumB+=sumB;t.sumG+=sumG;
+      });
+      function tot(name,t){return{grade:name,sumBoys:t.sumB,sumGirls:t.sumG,startBoys:t.sB,startGirls:t.sG,startTotal:t.sB+t.sG,endBoys:t.eB,endGirls:t.eG,endTotal:t.eB+t.eG};}
+      result.push(tot("બાલવાટિકા થી ૫ કુલ",p));
+      if(hasUpper){result.push(tot("ધોરણ ૬ થી ૮ કુલ",u));
+        result.push(tot("ધોરણ બા.વા. થી ૮ કુલ",{sB:p.sB+u.sB,sG:p.sG+u.sG,eB:p.eB+u.eB,eG:p.eG+u.eG,sumB:p.sumB+u.sumB,sumG:p.sumG+u.sumG}));}
+      var workingDays=days.filter(function(d){return dayStatus[d.ymd]!=="HOLIDAY";}).length;
+      var elapsed=Math.min(totalDays,endLimit.getDate());
+      return {success:true,data:result,workingDays:workingDays,totalDays:totalDays,
+        holidaysCount:Math.max(0,elapsed-workingDays),heatmapData:heatmap,dayStatus:dayStatus};
+    }
+    function buildRegisterChangeNotes(data){
+      var lines=[];
+      data.forEach(function(row){
+        if(row.grade.indexOf("કુલ")>-1)return;
+        var parts=[];
+        if(row.admittedBoys)parts.push(row.admittedBoys+" કુમાર નવા દાખલ થયા");
+        if(row.admittedGirls)parts.push(row.admittedGirls+" કન્યા નવી દાખલ થઈ");
+        if(row.leftBoys)parts.push(row.leftBoys+" કુમાર સર્ટિ લઈ ગયા");
+        if(row.leftGirls)parts.push(row.leftGirls+" કન્યા સર્ટિ લઈ ગઈ");
+        if(parts.length)lines.push("<div>• <b>"+row.grade+"</b> માં આ મહિને "+parts.join(", ")+".</div>");
+      });
+      if(!lines.length)return "";
+      return "<div style='margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;'><b>નોંધ:</b>"+lines.join("")+"</div>";
+    }
     function fetchMonthlyAverage() {
       var monthVal = document.getElementById('avgMonth').value;
       if (!monthVal) return;
       var container = document.getElementById('avgResultContainer');
       container.innerHTML = "<p style='text-align:center; color:var(--avg); font-weight:bold;'>⏳ ગણતરી થઈ રહી છે...</p>"; container.style.display = "block";
-      google.script.run.withSuccessHandler(function(response) {
+      google.script.run.withSuccessHandler(function(raw) {
+        var response=null;
+        try{ response = (raw&&raw.success) ? computeMonthlyClient(JSON.parse(raw.fullJsonStr), monthVal) : {error:(raw&&raw.message)||"ડેટા નથી."}; }
+        catch(e){ response={error:"ગણતરીમાં ભૂલ: "+e.message}; }
         if (!response || response.error) container.innerHTML = "<p style='text-align:center; color:red;'>" + (response ? response.error : "ડેટા નથી.") + "</p>";
         else {
           currentAvgData = response.data; currentAvgMonth = monthVal; currentTotalMonthDays = response.totalDays || 0; currentHeatmapData = response.heatmapData; window.currentDayStatus = response.dayStatus || {};
           document.getElementById('avgWorkingDays').value = response.workingDays;
-          document.getElementById('avgHolidays').value = Math.max(0, currentTotalMonthDays - response.workingDays);
+          document.getElementById('avgHolidays').value = response.holidaysCount;
           renderAverageTable(currentAvgData, currentAvgMonth);
         }
-      }).getMonthlyAverage(activeDiseCode, monthVal);
+      }).getBackupInfoAndFullJson(activeDiseCode);
     }
 
     function buildAttendanceCalendar(monthVal){
@@ -2454,14 +2545,15 @@
         if(dt.getDay()===0){bg="#e2e8f0";label="રવિવાર";}
         if(st==="FILLED"){bg="#dcfce7";label=(pct!==undefined?pct+"%":"ભરેલ");}
         else if(st==="PARTIAL"){bg="#fef9c3";label="અધૂરી";}
-        else if(st==="BLANK"){bg="#fee2e2";label="ખાલી";}
-        else if(dt<=today && dt.getDay()!==0){bg="#fee2e2";label="બાકી";}
+        else if(st==="BLANK"||st==="HOLIDAY"){bg="#e0e7ff";label="રજા";}
+        else if(dt<today && dt.getDay()!==0){bg="#e0e7ff";label="રજા";}
+        else if(dt.getTime()===today.getTime() && dt.getDay()!==0){label="બાકી";}
         if(dt.getTime()===today.getTime()) bg="#dbeafe";
         h+="<td style='background:"+bg+";height:52px;vertical-align:top;'><b class='roboto-num'>"+d+"</b><div style='font-size:10px;'>"+label+"</div></td>";
         col++; if(col%7===0 && d<total) h+="</tr><tr>";
       }
       while(col%7!==0){h+="<td></td>";col++;}
-      h+="</tr></table><div style='font-size:11px;margin-top:6px;'>🟩 ભરેલ &nbsp; 🟨 અધૂરી &nbsp; 🟥 બાકી/ખાલી &nbsp; ⬜ રવિવાર &nbsp; 🟦 આજ</div></div>";
+      h+="</tr></table><div style='font-size:11px;margin-top:6px;'>🟩 ભરેલ &nbsp; 🟨 અધૂરી &nbsp; 🟪 રજા &nbsp; ⬜ રવિવાર &nbsp; 🟦 આજ</div></div>";
       return h;
     }
     function renderAverageTable(data, monthVal) {
@@ -2474,7 +2566,7 @@
         var perc = Number(regForPerc > 0 ? ((aT / regForPerc) * 100).toFixed(2) : "0.00");
         html += "<tr class='" + trClass + "'><td style='text-align:left;'>" + row.grade.replace("ધોરણ ", "") + "</td><td class='roboto-num'>" + row.startBoys + "</td><td class='roboto-num'>" + row.startGirls + "</td><td class='roboto-num'><b>" + row.startTotal + "</b></td><td class='roboto-num'>" + row.endBoys + "</td><td class='roboto-num'>" + row.endGirls + "</td><td class='roboto-num'><b>" + row.endTotal + "</b></td><td class='roboto-num'>" + aB + "</td><td class='roboto-num'>" + aG + "</td><td class='roboto-num'><b>" + aT + "</b></td><td class='roboto-num'><b>" + perc + "</b></td></tr>";
       }
-      container.innerHTML = html + "</table>" + buildAttendanceCalendar(monthVal) + "</div>"; container.style.display = "block";
+      container.innerHTML = html + "</table>" + buildRegisterChangeNotes(data) + buildAttendanceCalendar(monthVal) + "</div>"; container.style.display = "block";
       document.getElementById('shareAvgWhatsAppBtn').style.display = 'block';
     }
 
