@@ -277,8 +277,73 @@
       .dash-chart-col { flex: 1; min-width: 0; }
     }
   </style>
+  <style id="pro-theme">
+    /* ===== પ્રોફેશનલ થીમ (મોબાઈલ + કોમ્પ્યુટર) ===== */
+    :root{--primary:#1d4ed8;--secondary:#0f2a5c;--text:#17263b;--border:#d7e0ec;--app-bg:#edf1f7;--avg:#1d4ed8;--report:#1e3a5f;--history:#b45309;--mdm:#c2410c}
+    *{box-sizing:border-box}
+    body{background:linear-gradient(180deg,#e6ecf5 0,#f4f7fb 220px,#edf1f7 100%);color:var(--text)}
+    .app-bar{position:sticky;top:0;z-index:900;width:100%;max-width:1100px;height:62px;margin:0 auto;padding:10px 16px;border-radius:0 0 18px 18px;background:linear-gradient(120deg,#0f2a5c,#1d4ed8);box-shadow:0 6px 18px rgba(15,42,92,.25)}
+    .app-bar h2{font-size:17px;letter-spacing:.1px}
+    .app-bar p{font-size:12px;opacity:.85;font-weight:600}
+    .header-date-pill{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);border-radius:999px;padding:5px 11px}
+    .view-switcher-bar{position:sticky;top:68px;z-index:890;background:rgba(255,255,255,.96);border:1px solid var(--border);border-radius:14px;padding:4px;gap:4px;box-shadow:0 6px 16px rgba(15,42,92,.10);backdrop-filter:blur(6px)}
+    .view-tab-btn{padding:10px 2px;font-size:13px;border-radius:10px;color:#52627a}
+    .view-tab-btn.active{background:linear-gradient(120deg,#0f2a5c,#1d4ed8);color:#fff;box-shadow:0 4px 10px rgba(29,78,216,.30)}
+    .view-tab-btn.datasheet-btn.active{color:#fff}
+    .view-tab-btn.super-btn{color:#b91c1c}
+    .container,#dashboardView,#superAdminView{width:100%}
+    .section{background:#fff;border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(15,42,92,.06)}
+    .section-grade,.section-reg,.section-pre,.section-mdm,.section-sig{background:#fff;border-color:var(--border)}
+    .section.history-section,.section.avg-section,.section.daily-report-section{background:#fff;border:1px solid var(--border);margin-top:0!important}
+    #shareArea{margin-top:0!important;border:1px solid var(--border)!important}
+    .section-title{color:#0f2a5c;font-size:16.5px;margin-bottom:14px;gap:9px}
+    .section-title::before{width:4px;height:19px;margin-right:0;background:#1d4ed8;border-radius:4px}
+    .section-reg .section-title,.section-pre .section-title,.section-mdm .section-title,.section-sig .section-title{color:#0f2a5c}
+    .step-badge{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:linear-gradient(120deg,#0f2a5c,#1d4ed8);color:#fff;font-family:Roboto,sans-serif;font-size:13.5px;font-weight:800;flex-shrink:0}
+    label{color:#52627a;font-size:13px;font-weight:700}
+    input,select,textarea{border:1.5px solid #c3d0e0;border-radius:12px;padding:12px 13px;background:#fff}
+    input:focus,select:focus,textarea:focus{border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+    .readonly{background:#f1f5f9!important;color:#0f2a5c!important;border:1.5px dashed #aebfd4!important}
+    button{border-radius:12px;background:linear-gradient(120deg,#1d4ed8,#2563eb);box-shadow:0 5px 14px rgba(29,78,216,.25)}
+    #submitBtn{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:linear-gradient(120deg,#0f2a5c,#1d4ed8);font-size:18px;padding:16px;box-shadow:0 10px 22px rgba(15,42,92,.35)}
+    .btn-whatsapp{background:#16a34a!important;box-shadow:0 5px 14px rgba(22,163,74,.28)!important}
+    .report-subtabs{display:flex;gap:4px;background:#e3eaf4;border:1px solid var(--border);padding:4px;border-radius:13px;margin-bottom:12px}
+    .report-subtab-btn{flex:1;width:auto;margin:0;padding:9px 2px;font-size:13px;font-weight:800;background:transparent;color:#52627a;border:none;border-radius:9px;box-shadow:none;cursor:pointer;font-family:'Hind Vadodara',sans-serif;white-space:nowrap}
+    .report-subtab-btn.active{background:#fff;color:#0f2a5c;box-shadow:0 2px 7px rgba(15,42,92,.14)}
+    body[data-report="daily"] .panel-chart,body[data-report="daily"] .panel-monthly,body[data-report="daily"] .panel-history,
+    body[data-report="monthly"] .panel-chart,body[data-report="monthly"] .panel-daily,body[data-report="monthly"] .panel-history,
+    body[data-report="history"] .panel-chart,body[data-report="history"] .panel-daily,body[data-report="history"] .panel-monthly,
+    body[data-report="chart"] .panel-daily,body[data-report="chart"] .panel-monthly,body[data-report="chart"] .panel-history{display:none!important}
+    body[data-view="form"] .desktop-right{display:none}
+    body[data-view="report"] #leftFormColumn{display:none}
+    body[data-view="report"] .desktop-right{display:block;width:100%}
+    .dash-hero{background:linear-gradient(120deg,#0f2a5c,#1d4ed8);border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(15,42,92,.22)}
+    .dash-hero h2{font-size:18.5px}
+    .dash-filter-card,.datasheet-filter-card{border:1px solid var(--border);border-radius:16px;box-shadow:0 4px 14px rgba(15,42,92,.06)}
+    .dash-card{border:1px solid var(--border);border-radius:16px;box-shadow:0 4px 14px rgba(15,42,92,.06)}
+    .dash-card::before{background:linear-gradient(90deg,#0f2a5c,#2f80ed)}
+    .dash-filter-tab-btn{border-radius:10px}
+    .dash-filter-tab-btn.active{background:#1d4ed8;border-color:#1d4ed8}
+    .modal-card{border-radius:20px}
+    .radio-label{border-radius:10px}
+    .report-table th{background:#1e3a5f}
+    .app-version{text-align:center;color:#8a99ae;font-size:11.5px;font-weight:600;padding:2px 0 22px;font-family:Roboto,sans-serif}
+    @media (max-width:400px){.view-tab-btn{font-size:11.5px}.report-subtab-btn{font-size:12px}.app-bar h2{font-size:15.5px}.section{padding:15px}}
+    @media (min-width:600px){.container,#dashboardView,#superAdminView{max-width:720px}.view-switcher-bar{max-width:720px}}
+    @media (min-width:850px){
+      .app-bar,.container,.view-switcher-bar,#dashboardView,#superAdminView,#dataSheetView{max-width:1100px}
+      .container,#dashboardView,#superAdminView{padding-left:20px;padding-right:20px}
+      body[data-view="form"] .desktop-right{display:block}
+      body[data-view="report"] .desktop-right{max-width:780px;margin:0 auto}
+      .desktop-wrapper{gap:20px}
+      .desktop-left{max-width:480px}
+      .desktop-right{top:132px}
+      .view-tab-btn{font-size:14px;padding:11px 4px}
+    }
+    @media print{.report-subtabs,.app-version{display:none!important}}
+  </style>
 </head>
-<body>
+<body data-view="form" data-report="daily">
 
   <!-- ૧. સહી મોડલ -->
   <div id="sigModal">
@@ -589,8 +654,9 @@
 
   <!-- ટેબ સ્વિચર -->
   <div class="view-switcher-bar" id="viewSwitcherNav">
-    <button type="button" class="view-tab-btn active" id="tabBtnForm" onclick="switchView('form')">📋 દૈનિક ફોર્મ</button>
-    <button type="button" class="view-tab-btn" id="tabBtnDash" onclick="switchView('dashboard')">📊 ડેશબોર્ડ</button>
+    <button type="button" class="view-tab-btn active" id="tabBtnForm" onclick="switchView('form')">📋 હાજરી</button>
+    <button type="button" class="view-tab-btn" id="tabBtnReport" onclick="switchView('report')">📊 રિપોર્ટ</button>
+    <button type="button" class="view-tab-btn" id="tabBtnDash" onclick="switchView('dashboard')">📈 ડેશબોર્ડ</button>
     <button type="button" class="view-tab-btn datasheet-btn" id="tabBtnDataSheet" onclick="switchView('datasheet')">📑 DATA પત્રક</button>
     <button type="button" class="view-tab-btn super-btn" id="tabBtnSuper" onclick="openSuperAdminWithPin()" style="display: none;">🛡️ સુપર એડમિન</button>
   </div>
@@ -604,14 +670,14 @@
       <div class="desktop-left" id="leftFormColumn">
         <form id="attendanceForm" onsubmit="event.preventDefault(); submitForm();">
           <div class="section section-grade">
-            <label>ધોરણ પસંદ કરો</label>
+            <div class="section-title"><span class="step-badge">1</span>ધોરણ પસંદ કરો</div>
             <select id="grade" onchange="fetchRegisterData()" required>
               <option value="">-- ધોરણ પસંદ કરો --</option>
             </select>
           </div>
 
           <div class="section section-reg">
-            <div class="section-title">રજિસ્ટર સંખ્યા</div>
+            <div class="section-title"><span class="step-badge">2</span>રજિસ્ટર સંખ્યા</div>
             <div class="row">
               <div class="col"><label>કુમાર</label><input type="number" id="regBoys" class="roboto-num" oninput="calculateTotals()" required></div>
               <div class="col"><label>કન્યા</label><input type="number" id="regGirls" class="roboto-num" oninput="calculateTotals()" required></div>
@@ -620,7 +686,7 @@
           </div>
 
           <div class="section section-pre">
-            <div class="section-title">હાજર સંખ્યા</div>
+            <div class="section-title"><span class="step-badge">3</span>હાજર સંખ્યા</div>
             <div class="row">
               <div class="col"><label>કુમાર</label><input type="number" id="preBoys" class="roboto-num" oninput="calculateTotals()" required></div>
               <div class="col"><label>કન્યા</label><input type="number" id="preGirls" class="roboto-num" oninput="calculateTotals()" required></div>
@@ -632,7 +698,7 @@
           </div>
 
           <div class="section section-mdm">
-            <div class="section-title">અલ્પાહાર અને MDM</div>
+            <div class="section-title"><span class="step-badge">4</span>અલ્પાહાર અને MDM</div>
             <div class="row"><div class="col"><label>અલ્પાહાર લેનાર</label><input type="number" id="snack" class="roboto-num" required></div></div>
             <div class="row">
               <div class="col"><label>MDM કુમાર</label><input type="number" id="mdmBoys" class="roboto-num" oninput="calculateTotals()" required></div>
@@ -642,7 +708,7 @@
           </div>
 
           <div class="section section-sig" id="sigSection">
-            <div class="section-title">વેરિફિકેશન (સહી)</div>
+            <div class="section-title"><span class="step-badge">5</span>વેરિફિકેશન (સહી)</div>
             <button type="button" id="openSigBtn" onclick="openSigModal()">✍ અહી ક્લિક કરી સહી કરો</button>
             <div id="sigPreviewContainer"><img id="sigPreviewImg" src=""></div>
             <div id="rotateBtnContainer" style="display:none;"><button type="button" class="btn-rotate" onclick="rotateSignature()">↻ જો સહી ઊભી દેખાતી હોય તો ફેરવો</button></div>
@@ -667,16 +733,22 @@
         </div>
       </div>
       
-      <div class="desktop-right">
-        <div class="section" id="shareArea" style="margin-top: 25px; border: 1px solid transparent;">
+      <div class="desktop-right" id="reportColumn">
+        <div class="report-subtabs" id="reportSubTabs">
+          <button type="button" class="report-subtab-btn active" data-report="daily" onclick="showReportPanel('daily')">દૈનિક</button>
+          <button type="button" class="report-subtab-btn" data-report="monthly" onclick="showReportPanel('monthly')">માસિક</button>
+          <button type="button" class="report-subtab-btn" data-report="history" onclick="showReportPanel('history')">જૂની હાજરી</button>
+          <button type="button" class="report-subtab-btn" data-report="chart" onclick="showReportPanel('chart')">આલેખ</button>
+        </div>
+        <div class="section report-panel panel-chart" id="shareArea" style="margin-top: 25px; border: 1px solid transparent;">
           <div class="section-title" id="chartTitle">📊 હાજરીની ટકાવારીનો આલેખ</div>
           <div class="chart-container"><canvas id="attendanceChartCanvas"></canvas></div>
           <div id="congratsMessage"></div>
           <div id="lowAttendanceAlert" class="alert-box"></div>
         </div>
-        <button type="button" id="shareWhatsAppBtn" class="btn-whatsapp" onclick="shareToWhatsApp()">📲 WhatsApp માં ફોટો શેર કરો</button>
+        <button type="button" id="shareWhatsAppBtn" class="btn-whatsapp report-panel panel-chart" onclick="shareToWhatsApp()">📲 WhatsApp માં ફોટો શેર કરો</button>
         
-        <div class="section daily-report-section" id="dailyReportSectionDiv" style="margin-top: 15px;">
+        <div class="section daily-report-section report-panel panel-daily" id="dailyReportSectionDiv" style="margin-top: 15px;">
           <div class="radio-group">
             <label class="radio-label"><input type="radio" name="reportType" value="BOTH" onchange="renderDailyReportTable()" checked> બન્ને (રજિસ્ટર + હાજર)</label>
             <label class="radio-label"><input type="radio" name="reportType" value="REG_ONLY" onchange="renderDailyReportTable()"> માત્ર રજિસ્ટર</label>
@@ -689,7 +761,7 @@
           <button type="button" id="shareReportWhatsAppBtn" class="btn-whatsapp" onclick="shareReportToWhatsApp()" style="background:#27ae60 !important; display:none; margin-top:10px;">📲 WhatsApp માં રિપોર્ટ શેર કરો</button>
         </div>
         
-        <div class="section history-section" id="historySectionDiv" style="margin-top: 15px;">
+        <div class="section history-section report-panel panel-history" id="historySectionDiv" style="margin-top: 15px;">
           <div class="section-title">📅 જૂની હાજરી જુઓ (DATA)</div>
           <label>તારીખ પસંદ કરો:</label>
           <input type="date" id="historyDate" class="roboto-num">
@@ -697,7 +769,7 @@
           <button type="button" id="clearHistoryBtn" onclick="clearHistoryMode()">❌ આજની હાજરી પર પાછા જાવ</button>
         </div>
         
-        <div class="section avg-section" id="monthlyAvgSectionDiv" style="margin-top: 15px;">
+        <div class="section avg-section report-panel panel-monthly" id="monthlyAvgSectionDiv" style="margin-top: 15px;">
           <div class="section-title" style="margin-bottom: 5px;">📊 માસિક સરાસરી હાજરી</div>
           <div class="row">
               <div class="col" style="flex: 1.2;"><label style="margin-bottom: 5px; font-size: 13px;">મહિનો પસંદ કરો:</label><input type="month" id="avgMonth" class="roboto-num" onchange="fetchMonthlyAverage()" style="padding: 10px 8px; font-size: 15px;"></div>
@@ -995,6 +1067,7 @@
       var dataView = document.getElementById('dataSheetView');
       var superView = document.getElementById('superAdminView');
       var btnForm = document.getElementById('tabBtnForm');
+      var btnReport = document.getElementById('tabBtnReport');
       var btnDash = document.getElementById('tabBtnDash');
       var btnData = document.getElementById('tabBtnDataSheet');
       var btnSuper = document.getElementById('tabBtnSuper');
@@ -1004,6 +1077,8 @@
       if (dataView) dataView.style.display = 'none';
       superView.style.display = 'none';
       btnForm.classList.remove('active');
+      if (btnReport) btnReport.classList.remove('active');
+      document.body.dataset.view = viewName;
       btnDash.classList.remove('active');
       if (btnData) btnData.classList.remove('active');
       btnSuper.classList.remove('active');
@@ -1011,6 +1086,9 @@
       if (viewName === 'form') {
         formView.style.display = 'block';
         btnForm.classList.add('active');
+      } else if (viewName === 'report') {
+        formView.style.display = 'block';
+        if (btnReport) btnReport.classList.add('active');
       } else if (viewName === 'dashboard') {
         dashView.style.display = 'block';
         btnDash.classList.add('active');
@@ -1024,6 +1102,13 @@
         btnSuper.classList.add('active');
         loadSuperAdminDashboard();
       }
+    }
+
+    function showReportPanel(name) {
+      document.body.dataset.report = name;
+      var btns = document.querySelectorAll('.report-subtab-btn');
+      btns.forEach(function(b){ b.classList.toggle('active', b.dataset.report === name); });
+      if (name === 'chart') { renderChart(); setTimeout(function(){ if (attendanceChart) attendanceChart.resize(); }, 80); }
     }
 
     // SVG સહીને 0.01 સેકન્ડમાં પારદર્શક PNG માં ફેરવતું હેલ્પર (Google Sheets In-Cell Image માટે)
@@ -2413,7 +2498,7 @@
           document.getElementById('clearHistoryBtn').style.display = 'block';
           document.getElementById('historyBadge').innerText = "તારીખ: " + convertYMDtoDMY(dateVal) + " (ફક્ત જોવા માટે)";
           document.getElementById('leftFormColumn').style.display = 'none';
-          fetchRegisterData(); renderChart();
+          fetchRegisterData(); renderChart(); showReportPanel('daily');
           setTimeout(function() { if (attendanceChart) attendanceChart.resize(); }, 100);
         }
       }).fetchDataByDate(activeDiseCode, dateVal);
@@ -2657,6 +2742,13 @@
         loadSchoolAttendanceData(activeDiseCode);
       }).submitData(activeDiseCode, formData);
     }
+  </script>
+  <div class="app-version" id="appVersion"></div>
+  <script>
+    (function(){ var d = new Date(document.lastModified);
+      if (!isNaN(d)) document.getElementById('appVersion').textContent =
+        d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    })();
   </script>
 </body>
 </html>
