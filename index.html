@@ -1108,6 +1108,10 @@
       document.body.dataset.report = name;
       var btns = document.querySelectorAll('.report-subtab-btn');
       btns.forEach(function(b){ b.classList.toggle('active', b.dataset.report === name); });
+      if (name === 'monthly') {
+        var mv = ensureDefaultAvgMonth();
+        if (mv && currentAvgMonth !== mv) fetchMonthlyAverage();
+      }
       if (name === 'chart') { renderChart(); setTimeout(function(){ if (attendanceChart) attendanceChart.resize(); }, 80); }
     }
 
@@ -1959,6 +1963,7 @@
       history.replaceState({ page: 'home' }, '');
       var dateBadgeEl = document.getElementById('headerLiveDateBadge');
       if (dateBadgeEl) dateBadgeEl.innerText = "📅 " + getTodayDDMMYYYY();
+      ensureDefaultAvgMonth();
 
       var paramSchool = (typeof SERVER_SCHOOL_PARAM !== 'undefined' && SERVER_SCHOOL_PARAM && SERVER_SCHOOL_PARAM !== "" && SERVER_SCHOOL_PARAM.indexOf("requestedSchool") === -1) ? SERVER_SCHOOL_PARAM.trim() : "";
       if (!paramSchool) {
@@ -2030,6 +2035,7 @@
     }
 
     function loadSchoolAttendanceData(diseToLoad) {
+      currentAvgMonth = '';
       try {
         var cached = localStorage.getItem("HYBRID_INIT_" + diseToLoad);
         if (cached) applySchoolDataToUI(JSON.parse(cached));
@@ -2607,6 +2613,15 @@
       });
       if(!lines.length)return "";
       return "<div style='margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;'><b>નોંધ:</b>"+lines.join("")+"</div>";
+    }
+    function ensureDefaultAvgMonth() {
+      var el = document.getElementById('avgMonth');
+      if (!el) return '';
+      if (!el.value) {
+        var d = new Date();
+        el.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      return el.value;
     }
     function fetchMonthlyAverage() {
       var monthVal = document.getElementById('avgMonth').value;
