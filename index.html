@@ -175,7 +175,7 @@
     .alert-box { display: none; background-color: #fffbeb; color: #b91c1c; border: 2px solid #ef4444; padding: 12px; border-radius: 12px; margin-top: 15px; font-size: 14px; font-weight: 800; text-align: center; }
     
     .report-table { 
-      width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; text-align: center; 
+      width: calc(100% - 4px); box-sizing: border-box; border-collapse: collapse; margin: 15px auto 0 auto; font-size: 13px; text-align: center; 
       background: #ffffff; border: 3px solid #000000 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.06); 
     }
     .report-table th { background: var(--report); color: white; padding: 6px 2px; font-weight: 700; border: 1px solid #000000 !important; font-size: 12px; line-height: 1.25; }
@@ -2239,6 +2239,9 @@
 
       var captureEl = document.getElementById(captureDivId);
       var origCss = captureEl.style.cssText;
+      captureEl.style.boxSizing = "border-box";
+      captureEl.style.padding = "14px";
+      captureEl.style.overflow = "visible";
       if (captureDivId === 'dashboardCaptureArea') {
         captureEl.style.maxWidth = "480px";
         captureEl.style.width = "100%";
@@ -2251,6 +2254,9 @@
           scale: 2.0,
           useCORS: true,
           backgroundColor: "#ffffff",
+          scrollX: 0,
+          scrollY: -window.scrollY,
+          windowWidth: document.documentElement.clientWidth,
           onclone: function(clonedDoc) {
             if (captureDivId === 'dashboardCaptureArea') {
               var c1 = document.getElementById('dashTrendCanvas'), cc1 = clonedDoc.getElementById('dashTrendCanvas');
