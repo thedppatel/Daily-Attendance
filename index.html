@@ -357,6 +357,8 @@
     .stu-btn.on-ra { background:#d97706; color:#fff; border-color:#d97706; }
     .stu-btn.on-rl { background:#7c3aed; color:#fff; border-color:#7c3aed; }
     .stu-wa-btn { width:auto !important; margin:7px 0 0 0 !important; padding:7px 12px !important; font-size:13px !important; border-radius:10px !important; background:#25d366; color:#fff; box-shadow:none !important; }
+    .stu-call-btn { display:inline-block; margin:7px 0 0 0; padding:7px 12px; font-size:13px; font-weight:800; border-radius:10px; background:#0284c7; color:#fff !important; text-decoration:none; }
+    .stu-call-mini { display:inline-block; text-decoration:none; font-weight:800; background:#e0f2fe; color:#0369a1 !important; }
     /* ફોન્ટ નિયમ: અંગ્રેજી/આંકડા/તારીખ Roboto, ગુજરાતી લખાણ Hind Vadodara (fallback થી) */
     body, button, input, select, textarea, table, th, td, div, span, p, label, h1, h2, h3, h4, b, strong, a, li {
       font-family: 'Roboto', 'Hind Vadodara', sans-serif !important;
@@ -2392,6 +2394,12 @@
       var d = String(v || "").replace(/\D/g, "");
       return d.length > 10 ? d.slice(-10) : d;
     }
+    // વાલીને સીધો કોલ: tel: લિંક, મોબાઇલમાં ડાયલર ખુલશે
+    function stuCallLink(mobile, label, cls) {
+      var m = stuMobileNorm(mobile);
+      if (!m || m.length !== 10) return "";
+      return "<a class='" + cls + "' href='tel:+91" + m + "'>📞 " + label + "</a>";
+    }
     // કેટેગરી એકસરખી: GEN/સામાન્ય -> General, SEBC/બક્ષીપંચ -> OBC
     function stuCategoryNorm(v) {
       var s = String(v || "").trim();
@@ -2596,8 +2604,11 @@
         if (status !== "P") {
           var wa = cache.wa[st.id];
           if (st.mobile && st.mobile.length === 10) {
+            html += "<div style='display:flex; gap:6px; flex-wrap:wrap; align-items:center;'>";
             html += "<button type='button' class='stu-wa-btn' onclick=\"sendStudentWhatsApp(" + stuJs(grade) + "," + stuJs(st.id) + ")\">💬 વાલીને WhatsApp કરો</button>";
-            if (wa) html += " <span style='font-size:12.5px; font-weight:800; color:#15803d;'>✓ જાણ મોકલી છે (" + stuEsc(wa.time) + ")</span>";
+            html += stuCallLink(st.mobile, "વાલીને કોલ કરો", "stu-call-btn");
+            if (wa) html += "<span style='font-size:12.5px; font-weight:800; color:#15803d; margin-top:7px;'>✓ જાણ મોકલી છે (" + stuEsc(wa.time) + ")</span>";
+            html += "</div>";
           } else {
             html += "<div style='font-size:12.5px; font-weight:800; color:#b45309; margin-top:6px;'>વાલીનો મોબાઇલ નંબર નોંધાયેલ નથી</div>";
           }
@@ -2747,6 +2758,7 @@
           + "<div style='display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;'>"
           + "<button type='button' class='stu-mini-btn' style='background:#e0f2fe; color:#0369a1;' onclick=\"moveTeacherStudent(" + stuJs(st.id) + ",-1)\"" + (idx === 0 ? " disabled" : "") + ">↑ ઉપર</button>"
           + "<button type='button' class='stu-mini-btn' style='background:#e0f2fe; color:#0369a1;' onclick=\"moveTeacherStudent(" + stuJs(st.id) + ",1)\"" + (idx === active.length - 1 ? " disabled" : "") + ">↓ નીચે</button>"
+          + stuCallLink(st.mobile, "કોલ કરો", "stu-mini-btn stu-call-mini")
           + "<button type='button' class='stu-mini-btn' style='background:#2563eb; color:#fff;' onclick=\"startTeacherEditStudent(" + stuJs(st.id) + ")\">✏️ સુધારો</button>"
           + "<button type='button' class='stu-mini-btn' style='background:#fee2e2; color:#b91c1c;' onclick=\"markTeacherStudentLeft(" + stuJs(st.id) + ")\">🚪 શાળા છોડી ગયા</button>"
           + "</div></div></div>";
@@ -2763,6 +2775,7 @@
             + (meta ? "<div style='font-size:12px; color:#64748b; font-weight:600;'>" + stuEsc(meta) + "</div>" : "")
             + "<div style='display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;'>"
             + "<button type='button' class='stu-mini-btn' style='background:#dcfce7; color:#15803d;' onclick=\"restoreTeacherStudent(" + stuJs(st.id) + ")\">↩️ પાછા લાવો</button>"
+            + stuCallLink(st.mobile, "કોલ કરો", "stu-mini-btn stu-call-mini")
             + "<button type='button' class='stu-mini-btn' style='background:#2563eb; color:#fff;' onclick=\"startTeacherEditStudent(" + stuJs(st.id) + ")\">✏️ સુધારો</button>"
             + "</div></div></div>";
         });
@@ -3018,7 +3031,9 @@
           + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.dob) + "</td>"
           + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.admissionDate || "") + "</td>"
           + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.leftDate || "") + "</td>"
-          + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.mobile) + "</td>";
+          + "<td style='padding:6px; text-align:center;'>" + (stuMobileNorm(s.mobile).length === 10
+              ? "<a href='tel:+91" + stuMobileNorm(s.mobile) + "' style='color:#0369a1; font-weight:800; text-decoration:none;'>📞 " + stuEsc(stuMobileNorm(s.mobile)) + "</a>"
+              : stuEsc(s.mobile)) + "</td>";
         html += "<td style='padding:6px;'><button type='button' onclick=\"editStudent(" + stuJs(s.id) + ")\" style='width:auto; margin:0 4px 0 0; padding:4px 9px; font-size:12px; background:#2563eb; box-shadow:none;'>સુધારો</button>";
         if (s.left) {
           html += "<button type='button' onclick=\"toggleStudentLeftAdmin(" + stuJs(s.id) + ")\" style='width:auto; margin:0 4px 0 0; padding:4px 9px; font-size:12px; background:#16a34a; box-shadow:none;'>પાછા લાવો</button>";
