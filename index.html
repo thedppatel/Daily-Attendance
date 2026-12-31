@@ -2309,7 +2309,7 @@
           var rB = Number(data.regBoys) || 0, rG = Number(data.regGirls) || 0, rT = rB + rG;
           var pB = Number(data.preBoys) || 0, pG = Number(data.preGirls) || 0, pT = pB + pG;
           var perc = Number(rT > 0 ? (pT / rT * 100).toFixed(2) : "0.00");
-          if (!isTotal && rT > 0 && perc < 70) lowAlerts.push(shortName + " (" + perc + "%)");
+          if (!isTotal && rT > 0 && perc < 70) lowAlerts.push({ name: shortName, perc: perc });
 
           if (reportType === "BOTH") html += "<tr class='" + trClass + "'><td style='text-align:left;'>" + shortName + "</td><td class='roboto-num'>" + rB + "</td><td class='roboto-num'>" + rG + "</td><td class='roboto-num' style='font-weight:bold; color:#d35400;'>" + rT + "</td><td class='roboto-num'>" + pB + "</td><td class='roboto-num'>" + pG + "</td><td class='roboto-num' style='font-weight:bold; color:#27ae60;'>" + pT + "</td><td class='roboto-num' style='color:#8E54E9; font-weight:bold;'>" + perc + "</td></tr>";
           else if (reportType === "REG_ONLY") html += "<tr class='" + trClass + "'><td style='text-align:left;'>" + shortName + "</td><td class='roboto-num'>" + rB + "</td><td class='roboto-num'>" + rG + "</td><td class='roboto-num' style='font-weight:bold; color:#d35400;'>" + rT + "</td></tr>";
@@ -2319,7 +2319,7 @@
       document.getElementById('dailyReportTableContainer').innerHTML = html + "</table>";
       document.getElementById('shareReportWhatsAppBtn').style.display = hasData ? 'block' : 'none';
       var alertDiv = document.getElementById('lowAttendanceAlert');
-      if (lowAlerts.length > 0) { alertDiv.innerHTML = "⚠️ <b>એલર્ટ:</b> " + lowAlerts.join(', ') + " માં <b>70% થી ઓછી</b> હાજરી છે."; alertDiv.style.display = "block"; }
+      if (lowAlerts.length > 0) { lowAlerts.sort(function(a, b) { return a.perc - b.perc; }); alertDiv.innerHTML = "⚠️ <b>એલર્ટ:</b> " + lowAlerts.map(function(x) { return x.name + " (" + x.perc + "%)"; }).join(', ') + " માં <b>70% થી ઓછી</b> હાજરી છે."; alertDiv.style.display = "block"; }
       else alertDiv.style.display = "none";
     }
 
