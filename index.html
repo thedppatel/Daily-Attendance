@@ -1990,17 +1990,95 @@
       } catch(e) {}
     };
 
+    // 🚨 સળંગ ઓછી હાજરી એલર્ટ: ગણતરી અહીં index.html માં જ થાય છે.
+    // દરેક વર્ગના છેલ્લા ૩ ભરાયેલા દિવસ (આજનો દિવસ ભરાયો હોય તો એ સહિત)
+    // ત્રણેય દિવસ ૭૦% થી ઓછા હોય તો તારીખ અને ટકાવારી સાથે એલર્ટ આવે છે.
+    var chronicPrevCache = {};
+    var chronicLastSignature = "";
+    function chronicEntryPerc(entry) {
+      if (!entry) return null;
+      if (entry.preBoys === "" || entry.preBoys === null || entry.preBoys === undefined) return null;
+      if (entry.preGirls === "" || entry.preGirls === null || entry.preGirls === undefined) return null;
+      var rT = (Number(entry.regBoys) || 0) + (Number(entry.regGirls) || 0);
+      var pT = (Number(entry.preBoys) || 0) + (Number(entry.preGirls) || 0);
+      if (rT <= 0) return null;
+      return Number((pT / rT * 100).toFixed(2));
+    }
+    function chronicFetchDay(ymd) {
+      return new Promise(function(resolve) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            resolve(res && res.success && res.dateDataMap ? res.dateDataMap : null);
+          })
+          .withFailureHandler(function() { resolve(null); })
+          .fetchDataByDate(activeDiseCode, ymd);
+      });
+    }
+    async function updateChronicAlert(response) {
+      var box = document.getElementById('chronicAlertBox');
+      if (!box || !response || !response.grades || !response.gradeDataMap) return;
+      var grades = response.grades;
+      var todayMap = response.gradeDataMap;
+      var signature = activeDiseCode + "|" + getTodayDDMMYYYY() + "|" + grades.map(function(g) {
+        var e = todayMap[g] || {};
+        return g + ":" + e.regBoys + "," + e.regGirls + "," + e.preBoys + "," + e.preGirls;
+      }).join(";");
+      if (signature === chronicLastSignature) return;
+      chronicLastSignature = signature;
+
+      var cacheKey = activeDiseCode + "|" + getTodayDDMMYYYY();
+      var prevDays = chronicPrevCache[cacheKey];
+      if (!prevDays) {
+        prevDays = [];
+        var cursor = new Date();
+        for (var back = 1; back <= 15 && prevDays.length < 3; back++) {
+          var d = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - back);
+          var ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+          var map = await chronicFetchDay(ymd);
+          if (map) {
+            var anyFilled = grades.some(function(g) { return chronicEntryPerc(map[g]) !== null; });
+            if (anyFilled) prevDays.push({ date: d, map: map });
+          }
+        }
+        chronicPrevCache[cacheKey] = prevDays;
+      }
+      if (signature !== chronicLastSignature) return;
+
+      var today = new Date();
+      var allDays = [{ date: today, map: todayMap }].concat(prevDays);
+      var lines = [];
+      grades.forEach(function(g) {
+        var filled = [];
+        allDays.forEach(function(day) {
+          var perc = chronicEntryPerc(day.map[g]);
+          if (perc !== null) filled.push({ date: day.date, perc: perc });
+        });
+        var last3 = filled.slice(0, 3);
+        if (last3.length === 3 && last3.every(function(x) { return x.perc < 70; })) {
+          var detail = last3.slice().reverse().map(function(x) {
+            var dd = String(x.date.getDate()).padStart(2, '0') + "/" + String(x.date.getMonth() + 1).padStart(2, '0') + "/" + String(x.date.getFullYear()).slice(2);
+            return dd + " <b>" + x.perc + "%</b>";
+          }).join(", ");
+          lines.push("<b>" + g.replace("ધોરણ ", "") + "</b>: " + detail);
+        }
+      });
+
+      if (lines.length > 0) {
+        box.innerHTML = "🚨 <b>ખાસ ધ્યાન આપો:</b> છેલ્લા ૩ ભરાયેલા દિવસોમાં ત્રણેય દિવસ ૭૦% થી ઓછી હાજરી<br><span style='font-size:14px; font-weight:700;'>" + lines.join("<br>") + "</span>";
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+        box.innerHTML = "";
+      }
+    }
+
     function applySchoolDataToUI(response) {
       if (!response || response.error) return;
       document.getElementById('appSchoolTitle').innerText = response.schoolName || "પ્રાથમિક શાળા";
       document.getElementById('dashHeroTitle').innerText = "🏛️ " + (response.schoolName || "શાળા") + " - એનાલિટિક્સ ડેશબોર્ડ";
       document.getElementById('dataSheetHeroTitle').innerText = "📑 " + (response.schoolName || "શાળા") + " - DATA પત્રક";
 
-      if (response.chronicAlerts && response.chronicAlerts.length > 0) {
-        var alertBox = document.getElementById('chronicAlertBox');
-        alertBox.innerHTML = "🚨 <b>ખાસ ધ્યાન આપો:</b><br>ધોરણ <b>" + response.chronicAlerts.join(", ") + "</b> માં સળંગ છેલ્લા ૩ દિવસથી હાજરી ખૂબ ઓછી છે!";
-        alertBox.style.display = 'block';
-      }
+      updateChronicAlert(response);
 
       var currentSelected = document.getElementById('grade').value;
       var select = document.getElementById('grade');
