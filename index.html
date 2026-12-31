@@ -575,6 +575,59 @@
   </div>
 
 
+  <!-- 📢 સામૂહિક WhatsApp સંદેશ -->
+  <div id="bulkWaModal" class="modal-overlay" style="z-index: 100090;">
+    <div class="modal-card" style="max-width: 640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
+        <h3 style="font-size:17px; font-weight:800; color:#15803d; margin:0;" id="bulkWaTitle">📢 સામૂહિક WhatsApp સંદેશ</h3>
+        <span onclick="closeBulkWaModal()" style="cursor:pointer; font-size:24px; font-weight:bold; color:#64748b; line-height:1;">×</span>
+      </div>
+
+      <label class="stu-field">કોને મોકલવો છે?
+        <select id="bulkWaTarget" onchange="bulkWaUpdateInfo()">
+          <option value="all">બધા વાલીઓને</option>
+          <option value="absent">આજે ગેરહાજર વિદ્યાર્થીઓના વાલીઓને</option>
+          <option value="present">આજે હાજર વિદ્યાર્થીઓના વાલીઓને</option>
+        </select>
+      </label>
+      <div id="bulkWaInfo" style="font-size:13px; font-weight:700; color:#475569; margin:8px 0;"></div>
+
+      <div style="font-size:12.5px; font-weight:800; color:#475569; margin-bottom:6px;">તૈયાર સંદેશ પસંદ કરો (પછી ફેરફાર કરી શકાશે):</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <button type="button" class="stu-mini-btn" style="background:#dcfce7; color:#15803d;" onclick="bulkWaTemplate('time')">🕐 શાળા સમય ફેરફાર</button>
+        <button type="button" class="stu-mini-btn" style="background:#dcfce7; color:#15803d;" onclick="bulkWaTemplate('leave')">🏖️ રજાની સૂચના</button>
+        <button type="button" class="stu-mini-btn" style="background:#dcfce7; color:#15803d;" onclick="bulkWaTemplate('meeting')">👨‍👩‍👧 વાલી મીટિંગ</button>
+        <button type="button" class="stu-mini-btn" style="background:#e2e8f0; color:#475569;" onclick="bulkWaTemplate('blank')">✏️ અન્ય સૂચના</button>
+      </div>
+
+      <label class="stu-field">સંદેશ
+        <textarea id="bulkWaMsg" rows="8" style="width:100%; box-sizing:border-box; padding:10px; font-size:14.5px; margin-top:3px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600; color:#1e293b;"></textarea>
+      </label>
+      <p style="font-size:12px; color:#64748b; font-weight:600; margin:6px 0 0 0;">સંદેશમાં <b>{નામ}</b> લખશો તો દરેક વિદ્યાર્થીનું નામ આપોઆપ આવી જશે. એક જ વાલીના બે બાળક હશે તો સંદેશ એક જ વાર જશે.</p>
+
+      <div id="bulkWaQueueBox" style="display:none; background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:12px; margin-top:12px;">
+        <div style="background:#e2e8f0; border-radius:8px; height:10px; overflow:hidden; margin-bottom:8px;">
+          <div id="bulkWaProgress" style="background:#16a34a; height:100%; width:0%;"></div>
+        </div>
+        <div id="bulkWaStatus" style="font-size:13.5px; font-weight:800; color:#14532d;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" id="bulkWaNextBtn" onclick="bulkWaNext()" style="width:auto; margin:0; padding:9px 16px; font-size:14px; background:#16a34a; box-shadow:none;">💬 આગળના વાલીને મોકલો</button>
+          <button type="button" id="bulkWaSkipBtn" onclick="bulkWaSkip()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#f59e0b; box-shadow:none;">⏭️ આ વાલીને છોડી દો</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" id="bulkWaStartBtn" onclick="bulkWaStart()" style="width:auto; margin:0; padding:10px 18px; font-size:15px; background:#16a34a; box-shadow:none;">▶️ મોકલવાનું શરૂ કરો</button>
+        <button type="button" onclick="bulkWaCopy()" style="width:auto; margin:0; padding:10px 14px; font-size:14px; background:#0284c7; box-shadow:none;">📋 સંદેશ કૉપી કરો</button>
+        <button type="button" onclick="closeBulkWaModal()" style="width:auto; margin:0; padding:10px 14px; font-size:14px; background:#64748b; box-shadow:none;">બંધ કરો</button>
+      </div>
+      <p style="font-size:12px; color:#64748b; font-weight:600; margin:10px 0 0 0;">
+        WhatsApp ના નિયમ મુજબ એક સાથે બધાને સીધો સંદેશ જઈ શકતો નથી, એટલે દરેક વાલી માટે WhatsApp ખુલશે. ત્યાં મોકલવાનું બટન દબાવીને પાછા આવી <b>આગળના વાલીને મોકલો</b> દબાવતા જશો એટલે એક પછી એક બધાને સંદેશ પહોંચી જશે.
+        જો તમારા WhatsApp માં વર્ગની <b>Broadcast List</b> બનાવેલી હોય તો <b>સંદેશ કૉપી કરો</b> કરીને ત્યાં એકસાથે પણ મોકલી શકાય.
+      </p>
+    </div>
+  </div>
+
   <!-- ✏️ વર્ગ શિક્ષક માટે પોતાના વર્ગની યાદી સુધારવી -->
   <div id="teacherStudentModal" class="modal-overlay" style="z-index: 100082;">
     <div class="modal-card" style="max-width: 640px;">
@@ -898,6 +951,7 @@
             </div>
             <div id="studentAttList"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+              <button type="button" onclick="openBulkWaModal()" style="width:auto; margin:0; padding:8px 13px; font-size:13px; background:#16a34a; box-shadow:none;">📢 સામૂહિક WhatsApp સંદેશ</button>
               <button type="button" onclick="openTeacherStudentModal()" style="width:auto; margin:0; padding:8px 13px; font-size:13px; background:#0d9488; box-shadow:none;">✏️ વર્ગની યાદી સુધારો / નવો ઉમેરો</button>
               <button type="button" onclick="openStudentMonthModal()" style="width:auto; margin:0; padding:8px 13px; font-size:13px; background:#2563eb; box-shadow:none;">📅 માસિક હાજરી પત્રક</button>
               <button type="button" onclick="openStudentListModal()" style="width:auto; margin:0; padding:8px 13px; font-size:13px; background:#7e22ce; box-shadow:none;">👥 આખી યાદી (આચાર્ય)</button>
@@ -2694,6 +2748,150 @@
         .markWhatsAppSent(activeDiseCode, grade, id, status);
     }
 
+
+    // ---------- 📢 સામૂહિક WhatsApp સંદેશ ----------
+    var bulkWaGrade = "";
+    var bulkWaQueue = [];
+    var bulkWaIdx = 0;
+    var bulkWaSent = 0;
+    var bulkWaSkipped = 0;
+    var bulkWaMsgSnapshot = "";
+    function openBulkWaModal() {
+      var grade = document.getElementById('grade').value;
+      if (!grade || grade.indexOf("કુલ") > -1) return alert("પહેલા તમારો ધોરણ-વર્ગ પસંદ કરો.");
+      var cache = studentGradeCache[grade];
+      if (!cache || cache.loading || cache.error || !cache.students.length) {
+        renderStudentAttendance(grade);
+        return alert("વિદ્યાર્થી યાદી લોડ થઈ રહી છે. થોડી વાર પછી ફરી બટન દબાવો.");
+      }
+      bulkWaGrade = grade;
+      bulkWaQueue = []; bulkWaIdx = 0; bulkWaSent = 0; bulkWaSkipped = 0;
+      document.getElementById('bulkWaTitle').innerText = "📢 સામૂહિક WhatsApp સંદેશ — " + grade;
+      document.getElementById('bulkWaQueueBox').style.display = 'none';
+      document.getElementById('bulkWaStartBtn').style.display = '';
+      document.getElementById('bulkWaStartBtn').innerText = "▶️ મોકલવાનું શરૂ કરો";
+      if (!document.getElementById('bulkWaMsg').value.trim()) bulkWaTemplate('time');
+      bulkWaUpdateInfo();
+      document.getElementById('bulkWaModal').style.display = 'flex';
+    }
+    function closeBulkWaModal() { document.getElementById('bulkWaModal').style.display = 'none'; }
+    function bulkWaRecipients() {
+      var cache = studentGradeCache[bulkWaGrade];
+      var target = document.getElementById('bulkWaTarget').value;
+      var list = [], byMobile = {}, noMobile = [], total = 0;
+      if (!cache) return { list: list, noMobile: noMobile, total: 0 };
+      stuSort(cache.students).filter(function(s) { return !s.left; }).forEach(function(st) {
+        var status = cache.absent[st.id] || "P";
+        if (target === "absent" && status !== "A") return;
+        if (target === "present" && status === "A") return;
+        total++;
+        var name = stuNameGu(st) || stuNameEn(st);
+        var m = stuMobileNorm(st.mobile);
+        if (!m || m.length !== 10) { noMobile.push(name); return; }
+        if (byMobile[m]) { byMobile[m].names.push(name); return; }
+        var rec = { mobile: m, names: [name] };
+        byMobile[m] = rec;
+        list.push(rec);
+      });
+      return { list: list, noMobile: noMobile, total: total };
+    }
+    function bulkWaUpdateInfo() {
+      var r = bulkWaRecipients();
+      var txt = "કુલ " + r.total + " વિદ્યાર્થી • સંદેશ જશે: <b>" + r.list.length + " વાલી</b>ને";
+      if (r.noMobile.length) txt += "<br><span style='color:#b45309;'>મોબાઇલ નંબર નથી: " + stuEsc(r.noMobile.join(", ")) + "</span>";
+      document.getElementById('bulkWaInfo').innerHTML = txt;
+      document.getElementById('bulkWaStartBtn').disabled = !r.list.length;
+    }
+    function bulkWaTemplate(kind) {
+      var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
+      var sign = "\n\nસહકાર બદલ આભાર. 🙏\n\n— વર્ગ શિક્ષક (" + bulkWaGrade + ")\n" + school;
+      var msg = "";
+      if (kind === "time") {
+        msg = "નમસ્તે વાલીશ્રી 🙏\n\n" + school + " તરફથી સૂચના છે કે તા. ___ થી શાળા સવારે ___ વાગ્યે શરૂ થશે. તેથી આપના બાળકને સમયસર શાળાએ મોકલવા વિનંતી છે." + sign;
+      } else if (kind === "leave") {
+        msg = "નમસ્તે વાલીશ્રી 🙏\n\n" + school + " તરફથી સૂચના છે કે તા. ___ ના રોજ ___ ના કારણે શાળામાં રજા રહેશે. ત્યારબાદ શાળા નિયમિત સમયે ચાલુ રહેશે." + sign;
+      } else if (kind === "meeting") {
+        msg = "નમસ્તે વાલીશ્રી 🙏\n\n" + school + " માં તા. ___ ના રોજ ___ વાગ્યે વાલી મીટિંગ રાખવામાં આવી છે. આપના બાળકના અભ્યાસ અંગે ચર્ચા કરવા માટે આપને હાજર રહેવા વિનંતી છે." + sign;
+      } else {
+        msg = "નમસ્તે વાલીશ્રી 🙏\n\n" + school + " તરફથી સૂચના છે કે " + sign;
+      }
+      document.getElementById('bulkWaMsg').value = msg;
+      document.getElementById('bulkWaMsg').focus();
+    }
+    function bulkWaPersonalMsg(rec) {
+      var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
+      return bulkWaMsgSnapshot
+        .split("{નામ}").join(rec.names.join(" અને "))
+        .split("{વર્ગ}").join(bulkWaGrade)
+        .split("{શાળા}").join(school);
+    }
+    function bulkWaStart() {
+      var msg = document.getElementById('bulkWaMsg').value.trim();
+      if (!msg) return alert("પહેલા સંદેશ લખો.");
+      if (msg.indexOf("___") > -1 && !confirm("સંદેશમાં ___ ખાલી જગ્યા રહી ગઈ છે. એમ જ મોકલવો છે?")) return;
+      var r = bulkWaRecipients();
+      if (!r.list.length) return alert("મોબાઇલ નંબર વાળા વાલી મળ્યા નથી.");
+      bulkWaQueue = r.list;
+      bulkWaIdx = 0; bulkWaSent = 0; bulkWaSkipped = 0;
+      bulkWaMsgSnapshot = msg;
+      document.getElementById('bulkWaQueueBox').style.display = 'block';
+      document.getElementById('bulkWaStartBtn').style.display = 'none';
+      bulkWaNext();
+    }
+    function bulkWaNext() {
+      if (bulkWaIdx >= bulkWaQueue.length) return bulkWaRenderQueue();
+      var rec = bulkWaQueue[bulkWaIdx];
+      window.open("https://wa.me/91" + rec.mobile + "?text=" + encodeURIComponent(bulkWaPersonalMsg(rec)), "_blank");
+      bulkWaSent++;
+      bulkWaIdx++;
+      bulkWaRenderQueue();
+    }
+    function bulkWaSkip() {
+      if (bulkWaIdx >= bulkWaQueue.length) return;
+      bulkWaSkipped++;
+      bulkWaIdx++;
+      bulkWaRenderQueue();
+    }
+    function bulkWaRenderQueue() {
+      var total = bulkWaQueue.length;
+      var done = bulkWaIdx >= total;
+      document.getElementById('bulkWaProgress').style.width = (total ? Math.round(bulkWaIdx / total * 100) : 0) + "%";
+      var statusEl = document.getElementById('bulkWaStatus');
+      var nextBtn = document.getElementById('bulkWaNextBtn');
+      var skipBtn = document.getElementById('bulkWaSkipBtn');
+      if (done) {
+        statusEl.innerHTML = "✅ પૂરું થઈ ગયું! કુલ " + total + " વાલીમાંથી " + bulkWaSent + " ને સંદેશ મોકલાયો"
+          + (bulkWaSkipped ? ", " + bulkWaSkipped + " ને છોડી દીધા" : "") + ".";
+        nextBtn.style.display = 'none';
+        skipBtn.style.display = 'none';
+        document.getElementById('bulkWaStartBtn').style.display = '';
+        document.getElementById('bulkWaStartBtn').innerText = "🔁 ફરી મોકલો";
+      } else {
+        var rec = bulkWaQueue[bulkWaIdx];
+        statusEl.innerHTML = "મોકલાયા: " + bulkWaSent + " • બાકી: " + (total - bulkWaIdx)
+          + "<br>હવે પછી: <b>" + stuEsc(rec.names.join(" અને ")) + "</b> ના વાલી (" + rec.mobile + ")";
+        nextBtn.style.display = '';
+        skipBtn.style.display = '';
+        nextBtn.innerText = "💬 આગળના વાલીને મોકલો (" + (bulkWaIdx + 1) + "/" + total + ")";
+      }
+    }
+    function bulkWaCopy() {
+      var msg = document.getElementById('bulkWaMsg').value.trim();
+      if (!msg) return alert("પહેલા સંદેશ લખો.");
+      function done() { alert("✅ સંદેશ કૉપી થઈ ગયો છે. WhatsApp Broadcast List કે ગ્રૂપમાં પેસ્ટ કરીને મોકલી શકો છો."); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(done).catch(function() { bulkWaCopyFallback(msg, done); });
+      } else bulkWaCopyFallback(msg, done);
+    }
+    function bulkWaCopyFallback(msg, done) {
+      var ta = document.createElement('textarea');
+      ta.value = msg;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { alert("કૉપી થઈ શક્યું નથી. સંદેશ પસંદ કરીને જાતે કૉપી કરો."); }
+      document.body.removeChild(ta);
+    }
 
     // ---------- વર્ગ શિક્ષક: પોતાના વર્ગની યાદી સુધારવી ----------
     var teacherManageGrade = "";
