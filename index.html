@@ -378,6 +378,8 @@
     .stu-manage-row { display:flex; gap:8px; align-items:center; border:1.5px solid #e2e8f0; border-radius:12px; padding:8px 10px; margin-bottom:8px; background:#fff; }
     .stu-manage-row.left { background:#f8fafc; opacity:.75; }
     .stu-mini-btn { width:auto !important; margin:0 !important; padding:6px 9px !important; font-size:12.5px !important; border-radius:9px !important; box-shadow:none !important; }
+    .stu-field { font-size:12px; font-weight:800; color:#475569; display:block; }
+    .stu-field input, .stu-field select { width:100%; box-sizing:border-box; padding:9px; font-size:14px; margin-top:3px; font-weight:600; color:#1e293b; }
     .stu-left-badge { display:inline-block; background:#fee2e2; color:#b91c1c; font-size:11px; font-weight:800; border-radius:12px; padding:1px 8px; margin-left:6px; }
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -480,7 +482,7 @@
       <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:12px; padding:12px; margin-bottom:12px;">
         <div style="font-weight:800; color:#7e22ce; margin-bottom:6px;">📲 પરિણામ પત્રકમાંથી સીધી યાદી લાવો</div>
         <p style="font-size:12.5px; color:#475569; margin:0 0 8px 0; font-weight:600;">
-          તમારી શાળાના DISE કોડ પ્રમાણે પરિણામ પત્રકમાંથી વિદ્યાર્થીનું <b>ગુજરાતી અને અંગ્રેજી બંને નામ</b>, GR નં, પિતા-માતાનું ગુજરાતી અને અંગ્રેજી નામ, કુમાર/કન્યા, જાતિ, જન્મ તારીખ અને વાલીનો મોબાઇલ નંબર આવશે. વર્ગ શિક્ષક પોતાના વર્ગ માટે જે ભાષા પસંદ કરશે એ ભાષામાં નામ દેખાશે. પરિણામ પત્રકમાં શાળા છોડી ગયેલા વિદ્યાર્થી નહીં આવે.
+          તમારી શાળાના DISE કોડ પ્રમાણે પરિણામ પત્રકમાંથી વિદ્યાર્થીનું <b>ગુજરાતી અને અંગ્રેજી બંને નામ</b>, વયપત્રક નં, પિતા-માતાનું ગુજરાતી અને અંગ્રેજી નામ, કુમાર/કન્યા, કેટેગરી, જન્મ તારીખ, શાળા દાખલ તારીખ અને વાલીનો મોબાઇલ નંબર આવશે. વર્ગ શિક્ષક પોતાના વર્ગ માટે જે ભાષા પસંદ કરશે એ ભાષામાં નામ દેખાશે. પરિણામ પત્રકમાં શાળા છોડી ગયેલા વિદ્યાર્થી નહીં આવે.
         </p>
         <button type="button" onclick="fetchStudentsFromResultSheet()" style="width:auto; margin:0; padding:10px 16px; font-size:14px; background:#9333ea; box-shadow:none;">📲 પરિણામ પત્રકમાંથી યાદી લાવો</button>
         <div id="resultSheetImportArea" style="margin-top:10px;"></div>
@@ -489,7 +491,7 @@
       <div style="background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:12px; padding:12px; margin-bottom:12px;">
         <div style="font-weight:800; color:#0f766e; margin-bottom:6px;">📥 Excel / CSV ફાઇલથી યાદી લાવો</div>
         <p style="font-size:12.5px; color:#475569; margin:0 0 8px 0; font-weight:600;">
-          કૉલમ આ ક્રમમાં રાખો: <b>ધોરણ-વર્ગ, વ.પ. નં, ગુજરાતી નામ, અંગ્રેજી નામ, કુમાર/કન્યા, જાતિ, જન્મ તારીખ, વાલીનો મોબાઇલ, GR નં, પિતાનું ગુજરાતી નામ, પિતાનું અંગ્રેજી નામ, માતાનું ગુજરાતી નામ, માતાનું અંગ્રેજી નામ</b>.
+          કૉલમ આ ક્રમમાં રાખો: <b>ધોરણ-વર્ગ, વ.પ. નં, ગુજરાતી નામ, અંગ્રેજી નામ, કુમાર/કન્યા, કેટેગરી, જન્મ તારીખ, શાળા દાખલ તારીખ, વાલીનો મોબાઇલ, વયપત્રક નં, પિતાનું ગુજરાતી નામ, પિતાનું અંગ્રેજી નામ, માતાનું ગુજરાતી નામ, માતાનું અંગ્રેજી નામ, શાળા દાખલ તારીખ, શાળા છોડ્યા તારીખ</b>.
           પરિણામ પત્રકમાંથી વિદ્યાર્થી યાદી Excel માં કાઢીને એ ફાઇલ અહીં પસંદ કરો, અથવા Excel માંથી કૉપી કરીને નીચે પેસ્ટ કરો.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
@@ -508,21 +510,28 @@
       <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:12px; margin-bottom:12px;">
         <div style="font-weight:800; color:#1d4ed8; margin-bottom:8px;" id="stuFormTitle">➕ એક વિદ્યાર્થી ઉમેરો</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <select id="stuFormGrade" style="padding:9px; font-size:14px;"></select>
-          <input type="text" id="stuFormRoll" placeholder="વ.પ. નં" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormNameGu" placeholder="વિદ્યાર્થીનું ગુજરાતી નામ" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormNameEn" placeholder="English Name" style="padding:9px; font-size:14px;">
-          <select id="stuFormGender" style="padding:9px; font-size:14px;">
-            <option value="">કુમાર / કન્યા</option><option value="કુમાર">કુમાર</option><option value="કન્યા">કન્યા</option>
-          </select>
-          <input type="text" id="stuFormCaste" placeholder="જાતિ" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormDob" placeholder="જન્મ તારીખ (dd/mm/yyyy)" style="padding:9px; font-size:14px;">
-          <input type="tel" id="stuFormMobile" placeholder="વાલીનો મોબાઇલ" maxlength="10" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormGrNo" placeholder="GR નં" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormFatherGu" placeholder="પિતાનું ગુજરાતી નામ" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormFatherEn" placeholder="Father's English Name" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormMotherGu" placeholder="માતાનું ગુજરાતી નામ" style="padding:9px; font-size:14px;">
-          <input type="text" id="stuFormMotherEn" placeholder="Mother's English Name" style="padding:9px; font-size:14px;">
+          <label class="stu-field">ધોરણ-વર્ગ<select id="stuFormGrade"></select></label>
+          <label class="stu-field">વ.પ. નં<input type="text" id="stuFormRoll" placeholder="વ.પ. નં"></label>
+          <label class="stu-field">વિદ્યાર્થીનું ગુજરાતી નામ<input type="text" id="stuFormNameGu" placeholder="ગુજરાતી નામ"></label>
+          <label class="stu-field">English Name<input type="text" id="stuFormNameEn" placeholder="English Name"></label>
+          <label class="stu-field">કુમાર / કન્યા
+            <select id="stuFormGender">
+              <option value="">કુમાર / કન્યા પસંદ કરો</option><option value="કુમાર">કુમાર</option><option value="કન્યા">કન્યા</option>
+            </select>
+          </label>
+          <label class="stu-field">કેટેગરી
+            <select id="stuFormCaste"><option value="">કેટેગરી પસંદ કરો</option><option value="General">General (સામાન્ય)</option><option value="OBC">OBC (બક્ષીપંચ)</option><option value="SC">SC (અનુસૂચિત જાતિ)</option><option value="ST">ST (અનુસૂચિત જનજાતિ)</option><option value="EWS">EWS</option></select>
+          </label>
+          <label class="stu-field">જન્મ તારીખ<input type="date" id="stuFormDob"></label>
+          <label class="stu-field">વાલીનો મોબાઇલ<input type="tel" id="stuFormMobile" placeholder="10 અંક" maxlength="10"></label>
+          <label class="stu-field">વયપત્રક નંબર<input type="text" id="stuFormGrNo" placeholder="વયપત્રક નંબર લખો"></label>
+          <label class="stu-field">શાળા દાખલ તારીખ<input type="date" id="stuFormAdmissionDate"></label>
+          <label class="stu-field">શાળા છોડ્યા તારીખ (છોડી ગયા હોય તો જ)<input type="date" id="stuFormLeftDate"></label>
+          <span></span>
+          <label class="stu-field">પિતાનું ગુજરાતી નામ<input type="text" id="stuFormFatherGu" placeholder="પિતાનું ગુજરાતી નામ"></label>
+          <label class="stu-field">Father's English Name<input type="text" id="stuFormFatherEn" placeholder="Father's English Name"></label>
+          <label class="stu-field">માતાનું ગુજરાતી નામ<input type="text" id="stuFormMotherGu" placeholder="માતાનું ગુજરાતી નામ"></label>
+          <label class="stu-field">Mother's English Name<input type="text" id="stuFormMotherEn" placeholder="Mother's English Name"></label>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
           <button type="button" onclick="saveManualStudent()" style="width:auto; margin:0; padding:9px 16px; font-size:14px; background:#2563eb; box-shadow:none;">💾 સેવ કરો</button>
@@ -586,26 +595,40 @@
       <div id="teacherStudentFormBox" style="display:none; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:12px; margin-bottom:12px;">
         <div style="font-weight:800; color:#1d4ed8; margin-bottom:8px;" id="tStuFormTitle">➕ નવો વિદ્યાર્થી</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <input type="text" id="tStuNameGu" placeholder="ગુજરાતી નામ" style="padding:9px; font-size:14px;">
-          <input type="text" id="tStuNameEn" placeholder="English Name" style="padding:9px; font-size:14px;">
-          <select id="tStuGender" style="padding:9px; font-size:14px;">
-            <option value="">કુમાર / કન્યા</option><option value="કુમાર">કુમાર</option><option value="કન્યા">કન્યા</option>
-          </select>
-          <input type="text" id="tStuCaste" placeholder="જાતિ" style="padding:9px; font-size:14px;">
-          <label style="font-size:12px; font-weight:800; color:#475569;">જન્મ તારીખ
-            <input type="date" id="tStuDob" style="padding:8px; font-size:14px; width:100%; box-sizing:border-box;">
+          <label class="stu-field">ગુજરાતી નામ<input type="text" id="tStuNameGu" placeholder="ગુજરાતી નામ"></label>
+          <label class="stu-field">English Name<input type="text" id="tStuNameEn" placeholder="English Name"></label>
+          <label class="stu-field">કુમાર / કન્યા
+            <select id="tStuGender">
+              <option value="">કુમાર / કન્યા પસંદ કરો</option><option value="કુમાર">કુમાર</option><option value="કન્યા">કન્યા</option>
+            </select>
           </label>
-          <input type="tel" id="tStuMobile" placeholder="વાલીનો મોબાઇલ (10 અંક)" maxlength="10" style="padding:9px; font-size:14px; align-self:end;">
-          <input type="text" id="tStuGrNo" placeholder="GR નં" style="padding:9px; font-size:14px;">
+          <label class="stu-field">કેટેગરી
+            <select id="tStuCaste"><option value="">કેટેગરી પસંદ કરો</option><option value="General">General (સામાન્ય)</option><option value="OBC">OBC (બક્ષીપંચ)</option><option value="SC">SC (અનુસૂચિત જાતિ)</option><option value="ST">ST (અનુસૂચિત જનજાતિ)</option><option value="EWS">EWS</option></select>
+          </label>
+          <label class="stu-field">જન્મ તારીખ<input type="date" id="tStuDob"></label>
+          <label class="stu-field">વાલીનો મોબાઇલ<input type="tel" id="tStuMobile" placeholder="10 અંક" maxlength="10"></label>
+          <label class="stu-field">વયપત્રક નંબર<input type="text" id="tStuGrNo" placeholder="વયપત્રક નંબર લખો"></label>
+          <label class="stu-field">શાળા દાખલ તારીખ<input type="date" id="tStuAdmissionDate"></label>
+          <label class="stu-field">શાળા છોડ્યા તારીખ (છોડી ગયા હોય તો જ)<input type="date" id="tStuLeftDate"></label>
           <span></span>
-          <input type="text" id="tStuFatherGu" placeholder="પિતાનું ગુજરાતી નામ" style="padding:9px; font-size:14px;">
-          <input type="text" id="tStuFatherEn" placeholder="Father's English Name" style="padding:9px; font-size:14px;">
-          <input type="text" id="tStuMotherGu" placeholder="માતાનું ગુજરાતી નામ" style="padding:9px; font-size:14px;">
-          <input type="text" id="tStuMotherEn" placeholder="Mother's English Name" style="padding:9px; font-size:14px;">
+          <label class="stu-field">પિતાનું ગુજરાતી નામ<input type="text" id="tStuFatherGu" placeholder="પિતાનું ગુજરાતી નામ"></label>
+          <label class="stu-field">Father's English Name<input type="text" id="tStuFatherEn" placeholder="Father's English Name"></label>
+          <label class="stu-field">માતાનું ગુજરાતી નામ<input type="text" id="tStuMotherGu" placeholder="માતાનું ગુજરાતી નામ"></label>
+          <label class="stu-field">Mother's English Name<input type="text" id="tStuMotherEn" placeholder="Mother's English Name"></label>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
           <button type="button" onclick="saveTeacherStudent()" style="width:auto; margin:0; padding:9px 16px; font-size:14px; background:#2563eb; box-shadow:none;">💾 સેવ કરો</button>
           <button type="button" onclick="cancelTeacherStudentForm()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#64748b; box-shadow:none;">રદ કરો</button>
+        </div>
+      </div>
+
+      <div id="teacherLeftBox" style="display:none; background:#fef2f2; border:1.5px solid #fecaca; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#b91c1c; margin-bottom:8px;" id="teacherLeftTitle">🚪 શાળા છોડી ગયા</div>
+        <label class="stu-field" style="max-width:240px;">શાળા છોડ્યા તારીખ<input type="date" id="teacherLeftDate"></label>
+        <p style="font-size:12.5px; color:#475569; font-weight:600; margin:8px 0 0 0;">નામ રોજની હાજરીમાંથી નીકળી જશે, પણ જૂની હાજરી અને માસિક પત્રકમાં વિગત રહેશે. ભૂલ થઈ હોય તો "પાછા લાવો" બટનથી પાછા લાવી શકાશે.</p>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button type="button" onclick="confirmTeacherStudentLeft()" style="width:auto; margin:0; padding:9px 16px; font-size:14px; background:#dc2626; box-shadow:none;">🚪 શાળા છોડી ગયા તરીકે નોંધો</button>
+          <button type="button" onclick="cancelTeacherStudentLeft()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#64748b; box-shadow:none;">રદ કરો</button>
         </div>
       </div>
 
@@ -2369,6 +2392,42 @@
       var d = String(v || "").replace(/\D/g, "");
       return d.length > 10 ? d.slice(-10) : d;
     }
+    // કેટેગરી એકસરખી: GEN/સામાન્ય -> General, SEBC/બક્ષીપંચ -> OBC
+    function stuCategoryNorm(v) {
+      var s = String(v || "").trim();
+      var key = s.toUpperCase().replace(/[\s\-\/()]/g, "");
+      if (["GEN", "GENERAL", "સામાન્ય"].indexOf(key) > -1) return "General";
+      if (["OBC", "SEBC", "બક્ષીપંચ"].indexOf(key) > -1) return "OBC";
+      if (["SC", "અનુસૂચિતજાતિ"].indexOf(key) > -1) return "SC";
+      if (["ST", "અનુસૂચિતજનજાતિ"].indexOf(key) > -1) return "ST";
+      if (key === "EWS") return "EWS";
+      return s;
+    }
+    function stuSetCategory(selectId, value) {
+      var sel = document.getElementById(selectId);
+      var v = stuCategoryNorm(value);
+      if (v) {
+        var found = false;
+        for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === v) found = true;
+        if (!found) {
+          var opt = document.createElement('option');
+          opt.value = v; opt.textContent = v;
+          sel.appendChild(opt);
+        }
+      }
+      sel.value = v;
+    }
+    function stuDateKey(s) {
+      var m = String(s || "").match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+      if (!m) return 0;
+      return Number(m[3]) * 10000 + Number(m[2]) * 100 + Number(m[1]);
+    }
+    function stuValidateStudentDates(dob, admissionDate, leftDate) {
+      if (dob && admissionDate && stuDateKey(admissionDate) < stuDateKey(dob)) return "શાળા દાખલ તારીખ જન્મ તારીખથી પહેલાની ન હોઈ શકે.";
+      if (admissionDate && leftDate && stuDateKey(leftDate) < stuDateKey(admissionDate)) return "શાળા છોડ્યા તારીખ દાખલ તારીખથી પહેલાની ન હોઈ શકે.";
+      if (leftDate && stuDateKey(leftDate) > stuDateKey(getTodayDDMMYYYY())) return "શાળા છોડ્યા તારીખ આજથી આગળની ન હોઈ શકે.";
+      return "";
+    }
     // અંગ્રેજી નામ સરખું લખાણમાં: PATEL DHARMESH -> Patel Dharmesh
     function stuProperEnName(v) {
       var s = String(v || "").trim().replace(/\s+/g, " ");
@@ -2524,7 +2583,7 @@
         var rowCls = status === "A" ? "stu-row absent" : (status === "P" ? "stu-row" : "stu-row recess");
         var father = lang === "en" ? (stuFatherEn(st) || stuFatherGu(st)) : (stuFatherGu(st) || stuFatherEn(st));
         var other = stuOtherName(st, lang);
-        var meta = [other, st.gender, st.caste, st.grNo ? "GR " + st.grNo : "", st.dob ? "જ.તા. " + st.dob : "", father ? (lang === "en" ? "Father: " : "પિતા: ") + father : ""].filter(Boolean).join(" • ");
+        var meta = [other, st.gender, stuCategoryNorm(st.caste), st.grNo ? "વયપત્રક " + st.grNo : "", st.dob ? "જ.તા. " + st.dob : "", father ? (lang === "en" ? "Father: " : "પિતા: ") + father : ""].filter(Boolean).join(" • ");
         html += "<div class='" + rowCls + "'>";
         html += "<div class='stu-name'>" + stuEsc((idx + 1) + ". ") + stuEsc(stuDisplayName(st, lang)) + "</div>";
         if (meta) html += "<div class='stu-meta'>" + stuEsc(meta) + "</div>";
@@ -2628,6 +2687,7 @@
     // ---------- વર્ગ શિક્ષક: પોતાના વર્ગની યાદી સુધારવી ----------
     var teacherManageGrade = "";
     var teacherEditingId = "";
+    var teacherLeavingId = "";
     function openTeacherStudentModal() {
       var grade = document.getElementById('grade').value;
       if (!grade || grade.indexOf("કુલ") > -1) return alert("પહેલા તમારો ધોરણ-વર્ગ પસંદ કરો.");
@@ -2635,6 +2695,8 @@
       teacherEditingId = "";
       document.getElementById('teacherStudentTitle').innerText = "✏️ " + grade + " — વિદ્યાર્થી યાદી";
       document.getElementById('teacherStudentFormBox').style.display = 'none';
+      document.getElementById('teacherLeftBox').style.display = 'none';
+      teacherLeavingId = "";
       document.getElementById('teacherStudentMsg').innerHTML = "";
       document.getElementById('teacherStudentModal').style.display = 'flex';
       stuPaintLangBtns(grade);
@@ -2677,7 +2739,7 @@
       if (!active.length) html += "<p style='font-weight:700; color:#475569;'>યાદી ખાલી છે. ઉપર <b>➕ નવો વિદ્યાર્થી ઉમેરો</b> બટનથી ઉમેરો.</p>";
       active.forEach(function(st, idx) {
         var other = stuOtherName(st, lang);
-        var meta = [other, st.gender, st.caste, st.grNo ? "GR " + st.grNo : "", st.dob ? "જ.તા. " + st.dob : "", st.mobile ? "📱 " + st.mobile : ""].filter(Boolean).join(" • ");
+        var meta = [other, st.gender, stuCategoryNorm(st.caste), st.grNo ? "વયપત્રક " + st.grNo : "", st.dob ? "જ.તા. " + st.dob : "", st.admissionDate ? "દાખલ: " + st.admissionDate : "", st.mobile ? "📱 " + st.mobile : ""].filter(Boolean).join(" • ");
         html += "<div class='stu-manage-row'>"
           + "<div style='flex:1; min-width:0;'>"
           + "<div style='font-weight:800; font-size:14.5px; color:#1e293b;'>" + (idx + 1) + ". " + stuEsc(stuDisplayName(st, lang)) + "</div>"
@@ -2693,7 +2755,7 @@
         html += "<div style='font-weight:800; color:#b91c1c; margin:14px 0 8px 0;'>શાળા છોડી ગયેલા: " + leftList.length + "</div>";
         leftList.forEach(function(st) {
           var other = stuOtherName(st, lang);
-          var meta = [other, st.gender, st.grNo ? "GR " + st.grNo : "", st.dob ? "જ.તા. " + st.dob : ""].filter(Boolean).join(" • ");
+          var meta = [other, st.gender, stuCategoryNorm(st.caste), st.grNo ? "વયપત્રક " + st.grNo : "", st.dob ? "જ.તા. " + st.dob : "", st.admissionDate ? "દાખલ: " + st.admissionDate : ""].filter(Boolean).join(" • ");
           html += "<div class='stu-manage-row left'>"
             + "<div style='flex:1; min-width:0;'>"
             + "<div style='font-weight:800; font-size:14.5px; color:#475569;'>" + stuEsc(stuDisplayName(st, lang))
@@ -2764,14 +2826,36 @@
       var st = null;
       cache.students.forEach(function(s) { if (s.id === id) st = s; });
       if (!st) return;
+      teacherLeavingId = id;
+      cancelTeacherStudentForm();
       var nm = stuDisplayName(st, stuLangForGrade(teacherManageGrade));
-      if (!confirm("🚪 " + nm + " શાળા છોડી ગયા છે?\n\nએમનું નામ રોજની હાજરીમાંથી નીકળી જશે, પણ જૂની હાજરી અને માસિક પત્રકમાં વિગત રહેશે. ભૂલ થઈ હોય તો \"પાછા લાવો\" બટનથી પાછા લાવી શકાશે.")) return;
+      document.getElementById('teacherLeftTitle').innerText = "🚪 " + nm + " — શાળા છોડી ગયા";
+      document.getElementById('teacherLeftDate').value = stuDobToInput(getTodayDDMMYYYY());
+      document.getElementById('teacherLeftBox').style.display = 'block';
+      document.getElementById('teacherLeftBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function cancelTeacherStudentLeft() {
+      teacherLeavingId = "";
+      document.getElementById('teacherLeftBox').style.display = 'none';
+    }
+    function confirmTeacherStudentLeft() {
+      var cache = studentGradeCache[teacherManageGrade];
+      var st = null;
+      cache.students.forEach(function(s) { if (s.id === teacherLeavingId) st = s; });
+      if (!st) return cancelTeacherStudentLeft();
+      var dateVal = document.getElementById('teacherLeftDate').value;
+      if (!dateVal) return alert("શાળા છોડ્યા તારીખ પસંદ કરો.");
+      var leftDate = stuDobNorm(dateVal);
+      var err = stuValidateStudentDates(st.dob || "", st.admissionDate || "", leftDate);
+      if (err) return alert(err);
+      var nm = stuDisplayName(st, stuLangForGrade(teacherManageGrade));
       st.left = true;
-      st.leftDate = getTodayDDMMYYYY();
-      delete cache.absent[id];
+      st.leftDate = leftDate;
+      delete cache.absent[st.id];
+      cancelTeacherStudentLeft();
       stuRenumberActive();
       renderTeacherStudentList();
-      saveTeacherGradeList("✅ " + nm + " ને શાળા છોડી ગયેલા તરીકે નોંધ્યા છે.");
+      saveTeacherGradeList("✅ " + nm + " ને શાળા છોડી ગયેલા તરીકે નોંધ્યા છે. છોડ્યા તારીખ: " + leftDate);
     }
     function restoreTeacherStudent(id) {
       var cache = studentGradeCache[teacherManageGrade];
@@ -2795,16 +2879,19 @@
       document.getElementById('tStuNameGu').value = st ? stuNameGu(st) : "";
       document.getElementById('tStuNameEn').value = st ? stuNameEn(st) : "";
       document.getElementById('tStuGender').value = st ? (st.gender || "") : "";
-      document.getElementById('tStuCaste').value = st ? (st.caste || "") : "";
+      stuSetCategory('tStuCaste', st ? st.caste : "");
       document.getElementById('tStuDob').value = st ? stuDobToInput(st.dob) : "";
       document.getElementById('tStuMobile').value = st ? (st.mobile || "") : "";
       document.getElementById('tStuGrNo').value = st ? (st.grNo || "") : "";
+      document.getElementById('tStuAdmissionDate').value = st ? stuDobToInput(st.admissionDate) : "";
+      document.getElementById('tStuLeftDate').value = st ? stuDobToInput(st.leftDate) : "";
       document.getElementById('tStuFatherGu').value = st ? stuFatherGu(st) : "";
       document.getElementById('tStuFatherEn').value = st ? stuFatherEn(st) : "";
       document.getElementById('tStuMotherGu').value = st ? stuMotherGu(st) : "";
       document.getElementById('tStuMotherEn').value = st ? stuMotherEn(st) : "";
     }
     function startTeacherAddStudent() {
+      cancelTeacherStudentLeft();
       teacherEditingId = "";
       document.getElementById('tStuFormTitle').innerText = "➕ નવો વિદ્યાર્થી ઉમેરો (" + teacherManageGrade + ")";
       fillTeacherStudentForm(null);
@@ -2817,6 +2904,7 @@
       var st = null;
       cache.students.forEach(function(s) { if (s.id === id) st = s; });
       if (!st) return;
+      cancelTeacherStudentLeft();
       teacherEditingId = id;
       document.getElementById('tStuFormTitle').innerText = "✏️ વિદ્યાર્થી સુધારો: " + stuDisplayName(st, stuLangForGrade(teacherManageGrade));
       fillTeacherStudentForm(st);
@@ -2837,6 +2925,12 @@
       if (mobile && mobile.length !== 10) return alert("વાલીનો મોબાઇલ 10 અંકનો હોવો જોઈએ.");
       var dobVal = document.getElementById('tStuDob').value;
       var dob = dobVal ? stuDobNorm(dobVal) : "";
+      var admissionVal = document.getElementById('tStuAdmissionDate').value;
+      var admissionDate = admissionVal ? stuDobNorm(admissionVal) : "";
+      var leftVal = document.getElementById('tStuLeftDate').value;
+      var leftDate = leftVal ? stuDobNorm(leftVal) : "";
+      var dateErr = stuValidateStudentDates(dob, admissionDate, leftDate);
+      if (dateErr) return alert(dateErr);
       var fatherGu = document.getElementById('tStuFatherGu').value.trim();
       var fatherEn = stuProperEnName(document.getElementById('tStuFatherEn').value);
       var motherGu = document.getElementById('tStuMotherGu').value.trim();
@@ -2845,21 +2939,25 @@
         grade: teacherManageGrade,
         name: nameEn || nameGu, nameGu: nameGu, nameEn: nameEn,
         gender: document.getElementById('tStuGender').value,
-        caste: document.getElementById('tStuCaste').value.trim(),
+        caste: document.getElementById('tStuCaste').value,
         dob: dob, mobile: mobile,
         grNo: document.getElementById('tStuGrNo').value.trim(),
+        admissionDate: admissionDate,
+        leftDate: leftDate,
         fatherName: fatherEn || fatherGu, fatherNameGu: fatherGu, fatherNameEn: fatherEn,
         motherName: motherEn || motherGu, motherNameGu: motherGu, motherNameEn: motherEn
       };
       if (teacherEditingId) {
         cache.students.forEach(function(s) {
-          if (s.id === teacherEditingId) { for (var k in fields) s[k] = fields[k]; }
+          if (s.id === teacherEditingId) {
+            for (var k in fields) s[k] = fields[k];
+            if (leftDate) { s.left = true; delete cache.absent[s.id]; }
+          }
         });
       } else {
         fields.id = "ST" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-        fields.left = false;
-        fields.leftDate = "";
-        fields.roll = String(teacherActiveList().length + 1);
+        fields.left = !!leftDate;
+        fields.roll = leftDate ? "" : String(teacherActiveList().length + 1);
         cache.students.push(fields);
       }
       var wasEdit = !!teacherEditingId;
@@ -2903,7 +3001,7 @@
       document.getElementById('stuListCount').innerText = "કુલ " + studentListAll.length + " વિદ્યાર્થી" + (leftTotal ? " (છોડી ગયેલા " + leftTotal + ")" : "");
       if (!rows.length) { wrap.innerHTML = "<p style='padding:12px; font-weight:700; color:#475569;'>યાદી ખાલી છે. ઉપરથી પરિણામ પત્રક / Excel માંથી યાદી લાવો અથવા એક-એક વિદ્યાર્થી ઉમેરો.</p>"; return; }
       var html = "<table class='stu-list-table' style='width:100%; border-collapse:collapse; font-size:13px; white-space:nowrap;'>";
-      html += "<tr style='background:#ccfbf1;'><th style='padding:6px; text-align:left;'>વર્ગ</th><th style='padding:6px;'>વ.પ.</th><th style='padding:6px;'>GR નં</th><th style='padding:6px; text-align:left;'>ગુજરાતી નામ</th><th style='padding:6px; text-align:left;'>English Name</th><th style='padding:6px; text-align:left;'>પિતાનું નામ</th><th style='padding:6px; text-align:left;'>માતાનું નામ</th><th style='padding:6px;'>કુ/ક</th><th style='padding:6px; text-align:left;'>જાતિ</th><th style='padding:6px;'>જન્મ તારીખ</th><th style='padding:6px;'>વાલીનો મોબાઇલ</th><th style='padding:6px;'>ક્રિયા</th></tr>";
+      html += "<tr style='background:#ccfbf1;'><th style='padding:6px; text-align:left;'>વર્ગ</th><th style='padding:6px;'>વ.પ.</th><th style='padding:6px;'>વયપત્રક નં</th><th style='padding:6px; text-align:left;'>ગુજરાતી નામ</th><th style='padding:6px; text-align:left;'>English Name</th><th style='padding:6px; text-align:left;'>પિતાનું નામ</th><th style='padding:6px; text-align:left;'>માતાનું નામ</th><th style='padding:6px;'>કુ/ક</th><th style='padding:6px; text-align:left;'>કેટેગરી</th><th style='padding:6px;'>જન્મ તારીખ</th><th style='padding:6px;'>શાળા દાખલ તારીખ</th><th style='padding:6px;'>શાળા છોડ્યા તારીખ</th><th style='padding:6px;'>વાલીનો મોબાઇલ</th><th style='padding:6px;'>ક્રિયા</th></tr>";
       rows.forEach(function(s, idx) {
         var father = [stuFatherGu(s), stuFatherEn(s)].filter(Boolean).join(" / ");
         var mother = [stuMotherGu(s), stuMotherEn(s)].filter(Boolean).join(" / ");
@@ -2916,8 +3014,10 @@
           + "<td style='padding:6px;'>" + stuEsc(father) + "</td>"
           + "<td style='padding:6px;'>" + stuEsc(mother) + "</td>"
           + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.gender) + "</td>"
-          + "<td style='padding:6px;'>" + stuEsc(s.caste) + "</td>"
+          + "<td style='padding:6px;'>" + stuEsc(stuCategoryNorm(s.caste)) + "</td>"
           + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.dob) + "</td>"
+          + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.admissionDate || "") + "</td>"
+          + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.leftDate || "") + "</td>"
           + "<td style='padding:6px; text-align:center;'>" + stuEsc(s.mobile) + "</td>";
         html += "<td style='padding:6px;'><button type='button' onclick=\"editStudent(" + stuJs(s.id) + ")\" style='width:auto; margin:0 4px 0 0; padding:4px 9px; font-size:12px; background:#2563eb; box-shadow:none;'>સુધારો</button>";
         if (s.left) {
@@ -2936,13 +3036,21 @@
       studentListAll.forEach(function(x) { if (x.id === id) s = x; });
       if (!s) return;
       var nm = stuNameGu(s) || stuNameEn(s);
-      if (!s.left && !confirm("🚪 " + nm + " (" + s.grade + ") શાળા છોડી ગયા છે?\nરોજની હાજરીમાંથી નીકળી જશે, જૂની વિગત રહેશે.")) return;
+      var askLeftDate = "";
+      if (!s.left) {
+        var entered = prompt("🚪 " + nm + " (" + s.grade + ") ની શાળા છોડ્યા તારીખ લખો (dd/mm/yyyy):", getTodayDDMMYYYY());
+        if (entered === null) return;
+        askLeftDate = stuDobNorm(entered.trim());
+        if (!stuDateKey(askLeftDate)) return alert("તારીખ dd/mm/yyyy માં લખો. દા.ત. " + getTodayDDMMYYYY());
+        var err = stuValidateStudentDates(s.dob || "", s.admissionDate || "", askLeftDate);
+        if (err) return alert(err);
+      }
       var list = studentListAll.map(function(x) {
         if (x.id !== id) return x;
         var c = {};
         for (var k in x) c[k] = x[k];
         c.left = !x.left;
-        c.leftDate = c.left ? getTodayDDMMYYYY() : "";
+        c.leftDate = c.left ? askLeftDate : "";
         if (c.left) c.roll = "";
         else {
           var maxRoll = 0;
@@ -2953,7 +3061,7 @@
         }
         return c;
       });
-      saveStudentListToServer(list, s.left ? "✅ વિદ્યાર્થી પાછા ચાલુ યાદીમાં આવી ગયા છે." : "✅ શાળા છોડી ગયેલા તરીકે નોંધ્યા છે.");
+      saveStudentListToServer(list, s.left ? "✅ વિદ્યાર્થી પાછા ચાલુ યાદીમાં આવી ગયા છે." : "✅ શાળા છોડી ગયેલા તરીકે નોંધ્યા છે. છોડ્યા તારીખ: " + askLeftDate);
     }
     function saveStudentListToServer(students, doneMsg) {
       var msg = document.getElementById('studentListMsg');
@@ -2979,7 +3087,7 @@
     function resetStudentForm() {
       editingStudentId = "";
       document.getElementById('stuFormTitle').innerText = "➕ એક વિદ્યાર્થી ઉમેરો";
-      ['stuFormRoll', 'stuFormNameGu', 'stuFormNameEn', 'stuFormCaste', 'stuFormDob', 'stuFormMobile', 'stuFormGrNo', 'stuFormFatherGu', 'stuFormFatherEn', 'stuFormMotherGu', 'stuFormMotherEn'].forEach(function(id) { document.getElementById(id).value = ""; });
+      ['stuFormRoll', 'stuFormNameGu', 'stuFormNameEn', 'stuFormCaste', 'stuFormDob', 'stuFormMobile', 'stuFormGrNo', 'stuFormAdmissionDate', 'stuFormLeftDate', 'stuFormFatherGu', 'stuFormFatherEn', 'stuFormMotherGu', 'stuFormMotherEn'].forEach(function(id) { document.getElementById(id).value = ""; });
       document.getElementById('stuFormGender').value = "";
     }
     function editStudent(id) {
@@ -2994,14 +3102,17 @@
       document.getElementById('stuFormNameGu').value = stuNameGu(s);
       document.getElementById('stuFormNameEn').value = stuNameEn(s);
       document.getElementById('stuFormGender').value = s.gender || "";
-      document.getElementById('stuFormCaste').value = s.caste || "";
-      document.getElementById('stuFormDob').value = s.dob || "";
+      stuSetCategory('stuFormCaste', s.caste);
+      document.getElementById('stuFormDob').value = stuDobToInput(s.dob);
       document.getElementById('stuFormMobile').value = s.mobile || "";
       document.getElementById('stuFormGrNo').value = s.grNo || "";
+      document.getElementById('stuFormAdmissionDate').value = stuDobToInput(s.admissionDate);
+      document.getElementById('stuFormLeftDate').value = stuDobToInput(s.leftDate);
       document.getElementById('stuFormFatherGu').value = stuFatherGu(s);
       document.getElementById('stuFormFatherEn').value = stuFatherEn(s);
       document.getElementById('stuFormMotherGu').value = stuMotherGu(s);
       document.getElementById('stuFormMotherEn').value = stuMotherEn(s);
+      document.getElementById('stuFormTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     function deleteStudent(id) {
       if (!studentListAll) return;
@@ -3021,6 +3132,11 @@
       var fatherEn = stuProperEnName(document.getElementById('stuFormFatherEn').value);
       var motherGu = document.getElementById('stuFormMotherGu').value.trim();
       var motherEn = stuProperEnName(document.getElementById('stuFormMotherEn').value);
+      var dob = stuDobNorm(document.getElementById('stuFormDob').value.trim());
+      var admissionDate = stuDobNorm(document.getElementById('stuFormAdmissionDate').value.trim());
+      var leftDate = stuDobNorm(document.getElementById('stuFormLeftDate').value.trim());
+      var dateErr = stuValidateStudentDates(dob, admissionDate, leftDate);
+      if (dateErr) return alert(dateErr);
       var oldRec = null;
       if (editingStudentId) studentListAll.forEach(function(x) { if (x.id === editingStudentId) oldRec = x; });
       var rec = {
@@ -3029,14 +3145,15 @@
         roll: document.getElementById('stuFormRoll').value.trim(),
         name: nameEn || nameGu, nameGu: nameGu, nameEn: nameEn,
         gender: document.getElementById('stuFormGender').value,
-        caste: document.getElementById('stuFormCaste').value.trim(),
-        dob: stuDobNorm(document.getElementById('stuFormDob').value.trim()),
+        caste: document.getElementById('stuFormCaste').value,
+        dob: dob,
         mobile: stuMobileNorm(document.getElementById('stuFormMobile').value),
         grNo: document.getElementById('stuFormGrNo').value.trim(),
+        admissionDate: admissionDate,
         fatherName: fatherEn || fatherGu, fatherNameGu: fatherGu, fatherNameEn: fatherEn,
         motherName: motherEn || motherGu, motherNameGu: motherGu, motherNameEn: motherEn,
-        left: oldRec ? !!oldRec.left : false,
-        leftDate: oldRec ? (oldRec.leftDate || "") : ""
+        left: leftDate ? true : (oldRec ? !!oldRec.left : false),
+        leftDate: leftDate
       };
       var list = studentListAll.slice();
       if (editingStudentId) {
@@ -3047,8 +3164,8 @@
     }
     function downloadStudentTemplate() {
       var grades = currentSchoolGradesOnly || [];
-      var head = ["ધોરણ-વર્ગ", "વ.પ. નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "કુમાર/કન્યા", "જાતિ", "જન્મ તારીખ", "વાલીનો મોબાઇલ", "GR નં", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ"];
-      var example = [grades[0] || "બા.વા. અ", 1, "પટેલ આરવ ધર્મેશભાઈ", "Patel Aarav Dharmeshbhai", "કુમાર", "જાતિ અહીં", "01/06/2020", "9876543210", "1234", "પટેલ ધર્મેશભાઈ", "Patel Dharmeshbhai", "પટેલ રેખાબેન", "Patel Rekhaben"];
+      var head = ["ધોરણ-વર્ગ", "વ.પ. નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "વાલીનો મોબાઇલ", "વયપત્રક નં", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"];
+      var example = [grades[0] || "બા.વા. અ", 1, "પટેલ આરવ ધર્મેશભાઈ", "Patel Aarav Dharmeshbhai", "કુમાર", "OBC", "01/06/2020", "9876543210", "1234", "પટેલ ધર્મેશભાઈ", "Patel Dharmeshbhai", "પટેલ રેખાબેન", "Patel Rekhaben", "15/06/2026", ""];
       if (typeof ExcelJS === 'undefined') {
         var csv = head.join(",") + "\n" + example.join(",") + "\n";
         var blob0 = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
@@ -3072,11 +3189,11 @@
           else if (r % 2 === 1) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF2FF" } };
           c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
           c.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
-          if (i === 6 || i === 7) c.numFmt = "@";
+          if (i === 6 || i === 7 || i === 13 || i === 14) c.numFmt = "@";
         });
         row.height = r === 0 ? 32 : 20;
       });
-      [14, 9, 30, 30, 12, 12, 13, 15, 10, 26, 26, 26, 26].forEach(function(wd, i) { ws.getColumn(i + 1).width = wd; });
+      [14, 9, 30, 30, 12, 12, 13, 15, 12, 26, 26, 26, 26, 15, 15].forEach(function(wd, i) { ws.getColumn(i + 1).width = wd; });
       ws.views = [{ state: "frozen", ySplit: 1 }];
       ws.pageSetup = { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
       wb.xlsx.writeBuffer().then(function(buf) {
@@ -3118,22 +3235,24 @@
       document.getElementById('btnSaveImportedStudents').style.display = 'none';
       pendingImportStudents = null;
       if (!rows.length) { preview.innerHTML = "<span style='color:#dc2626;'>યાદીમાં કંઈ મળ્યું નથી.</span>"; return; }
-      var col = { grade: 0, roll: 1, nameGu: 2, nameEn: 3, gender: 4, caste: 5, dob: 6, mobile: 7, grNo: 8, fatherGu: 9, fatherEn: 10, motherGu: 11, motherEn: 12 };
+      var col = { grade: 0, roll: 1, nameGu: 2, nameEn: 3, gender: 4, caste: 5, dob: 6, mobile: 7, grNo: 8, fatherGu: 9, fatherEn: 10, motherGu: 11, motherEn: 12, admissionDate: 13, leftDate: 14 };
       var startRow = 0;
       var headerRow = -1;
       for (var hr = 0; hr < Math.min(rows.length, 10); hr++) {
         var joined = rows[hr].join(" ");
-        if (/નામ|name/i.test(joined) && /ધોરણ|વર્ગ|મોબાઇલ|જાતિ|જન્મ|class|mobile/i.test(joined)) { headerRow = hr; break; }
+        if (/નામ|name/i.test(joined) && /ધોરણ|વર્ગ|મોબાઇલ|જાતિ|કેટેગરી|જન્મ|દાખલ|class|mobile|category/i.test(joined)) { headerRow = hr; break; }
       }
       if (headerRow > -1) {
         startRow = headerRow + 1;
-        col = { grade: -1, roll: -1, nameGu: -1, nameEn: -1, gender: -1, caste: -1, dob: -1, mobile: -1, grNo: -1, fatherGu: -1, fatherEn: -1, motherGu: -1, motherEn: -1 };
+        col = { grade: -1, roll: -1, nameGu: -1, nameEn: -1, gender: -1, caste: -1, dob: -1, mobile: -1, grNo: -1, fatherGu: -1, fatherEn: -1, motherGu: -1, motherEn: -1, admissionDate: -1, leftDate: -1 };
         rows[headerRow].forEach(function(cell, i) {
           var h = String(cell).trim();
           var isEn = /અંગ્રેજી|english/i.test(h);
           if (/પિતા|father/i.test(h)) { if (isEn) col.fatherEn = i; else if (col.fatherGu === -1) col.fatherGu = i; else col.fatherEn = i; }
           else if (/માતા|mother/i.test(h)) { if (isEn) col.motherEn = i; else if (col.motherGu === -1) col.motherGu = i; else col.motherEn = i; }
-          else if (/gr\s*no|gr\s*નં|જી\.?આર/i.test(h)) col.grNo = i;
+          else if (/છોડ્યા|છોડી|leaving|left\s*date/i.test(h)) col.leftDate = i;
+          else if (/દાખલ|admission|joining/i.test(h)) col.admissionDate = i;
+          else if (/વયપત્રક|gr\s*no|gr\s*નં|જી\.?આર/i.test(h)) col.grNo = i;
           else if (/મોબાઇલ|mobile|phone|સંપર્ક/i.test(h)) col.mobile = i;
           else if (/જન્મ|dob|birth/i.test(h)) col.dob = i;
           else if (/જેન્ડર|લિંગ|gender|કુમાર|કન્યા/i.test(h)) col.gender = i;
@@ -3185,13 +3304,14 @@
           roll: String(cell(r, col.roll)).trim(),
           name: nameEn || rawGu, nameGu: rawGu, nameEn: nameEn,
           gender: gender,
-          caste: String(cell(r, col.caste)).trim(),
+          caste: stuCategoryNorm(cell(r, col.caste)),
           dob: stuDobNorm(cell(r, col.dob)),
           mobile: mobile,
           grNo: String(cell(r, col.grNo)).trim(),
           fatherName: fatherEn || fGu, fatherNameGu: fGu, fatherNameEn: fatherEn,
           motherName: motherEn || mGu, motherNameGu: mGu, motherNameEn: motherEn,
-          left: false, leftDate: ""
+          admissionDate: stuDobNorm(cell(r, col.admissionDate)),
+          left: !!stuDobNorm(cell(r, col.leftDate)), leftDate: stuDobNorm(cell(r, col.leftDate))
         });
       }
       if (!students.length) {
@@ -3306,7 +3426,7 @@
     }
     function parseResultSheetClasses(classes) {
       var secGuj = { A: "અ", B: "બ", C: "ક", D: "ડ", E: "ઇ" };
-      var rows = [["ધોરણ-વર્ગ", "વ.પ. નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "કુમાર/કન્યા", "જાતિ", "જન્મ તારીખ", "વાલીનો મોબાઇલ", "GR નં", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ"]];
+      var rows = [["ધોરણ-વર્ગ", "વ.પ. નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "વાલીનો મોબાઇલ", "વયપત્રક નં", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"]];
       var leftCount = 0, noEnglishCount = 0, noGujaratiCount = 0;
       var keys = Object.keys(classes || {}).sort(function(a, b) {
         var pa = a.split("-"), pb = b.split("-");
@@ -3338,6 +3458,7 @@
           if (fatherGu && !stuIsGuj(fatherGu)) fatherGu = "";
           var motherGu = String(st.motherNameGu || st.motherName || "").trim();
           if (motherGu && !stuIsGuj(motherGu)) motherGu = "";
+          var admissionDate = st.admissionDate || st.schoolAdmissionDate || st.dateOfAdmission || st.admission_date || st.dakhalDate || st.dakhalTarikh || st.entryDate || st.schoolEntryDate || st.joiningDate || st.admittedOn || "";
           rows.push([
             gradeLabel,
             String(roll),
@@ -3351,7 +3472,9 @@
             fatherGu,
             stuProperEnName(st.fatherNameEn || st.guardianNameEn || ""),
             motherGu,
-            stuProperEnName(st.motherNameEn || "")
+            stuProperEnName(st.motherNameEn || ""),
+            admissionDate,
+            ""
           ]);
         });
       });
@@ -3458,18 +3581,22 @@
         };
       });
       var active = students.filter(function(x) { return !x.s.left; });
-      var boys = active.filter(function(x) { return x.s.gender !== "કન્યા"; }).length;
+      var boyList = active.filter(function(x) { return x.s.gender !== "કન્યા"; });
+      var girlList = active.filter(function(x) { return x.s.gender === "કન્યા"; });
+      function avgOf(list) {
+        return list.length ? Number((list.reduce(function(a, x) { return a + x.perc; }, 0) / list.length).toFixed(1)) : 0;
+      }
       return {
         year: year, mon: mon, daysInMonth: daysInMonth, filledCount: filledCount,
         students: students, activeCount: active.length, leftCount: students.length - active.length,
-        boys: boys, girls: active.length - boys,
-        avgPerc: active.length ? Number((active.reduce(function(a, x) { return a + x.perc; }, 0) / active.length).toFixed(1)) : 0
+        boys: boyList.length, girls: girlList.length,
+        avgBoys: avgOf(boyList), avgGirls: avgOf(girlList), avgPerc: avgOf(active)
       };
     }
     function buildStudentMonthTable(grade, month, data) {
       var st = stuMonthStats(grade, month, data);
       var lang = (data && data.lang) || stuLangForGrade(grade);
-      var html = "<table class='stu-month-table'><thead><tr><th>વ.પ.</th><th>GR નં</th><th style='text-align:left;'>" + (lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ") + "</th><th>કુ/ક</th><th>જાતિ</th><th>જન્મ તારીખ</th><th>વાલીનો મોબાઇલ</th>";
+      var html = "<table class='stu-month-table'><thead><tr><th>વ.પ.</th><th>વયપત્રક નં</th><th style='text-align:left;'>" + (lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ") + "</th><th>કુ/ક</th><th>કેટેગરી</th><th>જન્મ તારીખ</th><th>શાળા દાખલ તારીખ</th><th>શાળા છોડ્યા તારીખ</th>";
       for (var d = 1; d <= st.daysInMonth; d++) {
         var isSun = new Date(st.year, st.mon - 1, d).getDay() === 0;
         html += "<th" + (isSun ? " class='sun'" : "") + ">" + d + "</th>";
@@ -3493,9 +3620,10 @@
           + "<td>" + stuEsc(s.grNo || "") + "</td>"
           + "<td class='nm'>" + stuEsc(stuDisplayName(s, lang)) + (s.left ? "<span class='stu-left-badge'>છોડી ગયા" + (s.leftDate ? " " + stuEsc(s.leftDate) : "") + "</span>" : "") + (parents ? "<span class='sub'>" + stuEsc(parents) + "</span>" : "") + "</td>"
           + "<td>" + (s.gender === "કન્યા" ? "ક" : "કુ") + "</td>"
-          + "<td>" + stuEsc(s.caste || "") + "</td>"
+          + "<td>" + stuEsc(stuCategoryNorm(s.caste)) + "</td>"
           + "<td>" + stuEsc(s.dob || "") + "</td>"
-          + "<td>" + stuEsc(s.mobile || "") + "</td>"
+          + "<td>" + stuEsc(s.admissionDate || "") + "</td>"
+          + "<td>" + stuEsc(s.leftDate || "") + "</td>"
           + cells
           + "<td>" + st.filledCount + "</td><td><b>" + x.present + "</b></td><td>" + x.absent + "</td>"
           + "<td>" + x.recessAbsent + "</td><td>" + x.late + "</td><td><b>" + x.perc + "</b></td></tr>";
@@ -3505,7 +3633,7 @@
         + stuEsc(grade) + " • ચાલુ વિદ્યાર્થી " + st.activeCount + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ")"
         + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "")
         + " • આ મહિનામાં હાજરી " + st.filledCount + " દિવસ ભરાઈ છે"
-        + " • વર્ગની સરેરાશ હાજરી " + st.avgPerc + "%</p>";
+        + "<br><b>સરેરાશ હાજરી: કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "% • કુલ " + st.avgPerc + "%</b></p>";
       return html;
     }
     function printStudentMonth() {
@@ -3559,7 +3687,7 @@
       if (typeof ExcelJS === 'undefined') { alert("Excel બનાવવાની સુવિધા લોડ થઈ નથી. ઇન્ટરનેટ ચકાસીને ફરી ખોલો."); return; }
       var wb = new ExcelJS.Workbook();
       var ws = wb.addWorksheet("હાજરી પત્રક");
-      var head = ["વ.પ. નં", "GR નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ", "સ્થિતિ", "કુમાર/કન્યા", "જાતિ", "જન્મ તારીખ", "વાલીનો મોબાઇલ"];
+      var head = ["વ.પ. નં", "વયપત્રક નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ", "સ્થિતિ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"];
       for (var d = 1; d <= st.daysInMonth; d++) head.push(d);
       head.push("કુલ દિવસ", "કુલ હાજર", "ગેરહાજર", "રિસેસ બાદ ગેર", "રિસેસ બાદ મોડા", "સરેરાશ હાજરી %");
       var totalCols = head.length;
@@ -3571,7 +3699,7 @@
       ws.getRow(1).height = 24;
       ws.mergeCells(2, 1, 2, totalCols);
       var subCell = ws.getCell(2, 1);
-      subCell.value = "ચાલુ વિદ્યાર્થી " + st.activeCount + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "") + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ") • હાજરી ભરાયેલા દિવસ " + st.filledCount + " • વર્ગની સરેરાશ હાજરી " + st.avgPerc + "% • ✓ હાજર  ✗ ગેરહાજર  ◐ રિસેસ બાદ ગેર  મો રિસેસ બાદ મોડા";
+      subCell.value = "ચાલુ વિદ્યાર્થી " + st.activeCount + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "") + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ") • હાજરી ભરાયેલા દિવસ " + st.filledCount + " • સરેરાશ હાજરી: કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "% • કુલ " + st.avgPerc + "% • ✓ હાજર  ✗ ગેરહાજર  ◐ રિસેસ બાદ ગેર  મો રિસેસ બાદ મોડા";
       subCell.font = stuExcelFont(true, true, 10, "FF475569");
       subCell.alignment = { horizontal: "center", vertical: "middle" };
       ws.getRow(2).height = 18;
@@ -3585,7 +3713,7 @@
         c.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
       });
       headRow.height = 30;
-      var widths = [7, 9, 26, 26, 22, 22, 22, 22, 14, 10, 10, 12, 14];
+      var widths = [7, 9, 26, 26, 22, 22, 22, 22, 14, 10, 10, 12, 14, 14];
       for (var d2 = 1; d2 <= st.daysInMonth; d2++) widths.push(4.2);
       widths.push(9, 9, 9, 11, 11, 13);
       widths.forEach(function(wd, i) { ws.getColumn(i + 1).width = wd; });
@@ -3596,7 +3724,7 @@
         var vals = [s.left ? "-" : (s.roll || (idx + 1)), s.grNo || "", stuNameGu(s), stuNameEn(s),
           stuFatherGu(s), stuFatherEn(s), stuMotherGu(s), stuMotherEn(s),
           s.left ? ("છોડી ગયા" + (s.leftDate ? " " + s.leftDate : "")) : "ચાલુ",
-          s.gender || "", s.caste || "", s.dob || "", s.mobile || ""];
+          s.gender || "", stuCategoryNorm(s.caste), s.dob || "", s.admissionDate || "", s.leftDate || ""];
         x.marks.forEach(function(m) {
           vals.push(m === "A" ? "✗" : (m === "RA" ? "◐" : (m === "RL" ? "મો" : (m ? "✓" : ""))));
         });
@@ -3604,15 +3732,15 @@
         vals.forEach(function(v, i) {
           var c = row.getCell(i + 1);
           c.value = (i >= totalCols - 6 || i === 0) && v !== "" && !isNaN(Number(v)) ? Number(v) : v;
-          var isDay = i >= 13 && i < 13 + st.daysInMonth;
-          var isSun = isDay && new Date(st.year, st.mon - 1, i - 12).getDay() === 0;
+          var isDay = i >= 14 && i < 14 + st.daysInMonth;
+          var isSun = isDay && new Date(st.year, st.mon - 1, i - 13).getDay() === 0;
           var gujText = ([2,4,6,8,9,10].indexOf(i) > -1 || v === "મો" || stuIsGuj(v));
           c.font = stuExcelFont(gujText, i === 2 || i === 3 || i === totalCols - 1 || i === totalCols - 5, 10,
             v === "✗" ? "FFDC2626" : (v === "◐" ? "FFD97706" : (v === "મો" ? "FF7C3AED" : "FF17263B")));
           c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isSun ? (alt ? "FFDBEAFE" : "FFF1F5F9") : (alt ? "FFEEF2FF" : "FFFFFFFF") } };
           c.alignment = { horizontal: (i >= 2 && i <= 7) ? "left" : "center", vertical: "middle" };
           c.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
-          if (i === 11 || i === 12) c.numFmt = "@";
+          if (i === 11 || i === 12 || i === 13) c.numFmt = "@";
           if (i === totalCols - 1) c.numFmt = '0.0"%"';
         });
         row.height = 17;
