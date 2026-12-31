@@ -19,6 +19,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
     :root { 
@@ -341,7 +342,28 @@
       .view-tab-btn{font-size:14px;padding:11px 4px}
     }
     @media print{.report-subtabs,.app-version{display:none!important}}
-  </style>
+  
+    /* 👥 નામવાર હાજરી */
+    .stu-row { border:1.5px solid #e2e8f0; border-radius:12px; padding:9px 10px; margin-bottom:8px; background:#ffffff; }
+    .stu-row.absent { border-color:#fca5a5; background:#fef2f2; }
+    .stu-row.recess { border-color:#fcd34d; background:#fffbeb; }
+    .stu-name { font-weight:800; font-size:15px; color:#1e293b; }
+    .stu-meta { font-size:12px; color:#64748b; font-weight:600; }
+    .stu-btns { display:flex; gap:5px; flex-wrap:wrap; margin-top:7px; }
+    .stu-btn { width:auto !important; margin:0 !important; padding:6px 10px !important; font-size:12.5px !important; border-radius:20px !important; background:#f1f5f9; color:#475569; box-shadow:none !important; border:1.5px solid #cbd5e1; }
+    .stu-btn.on-p { background:#16a34a; color:#fff; border-color:#16a34a; }
+    .stu-btn.on-a { background:#dc2626; color:#fff; border-color:#dc2626; }
+    .stu-btn.on-ra { background:#d97706; color:#fff; border-color:#d97706; }
+    .stu-btn.on-rl { background:#7c3aed; color:#fff; border-color:#7c3aed; }
+    .stu-wa-btn { width:auto !important; margin:7px 0 0 0 !important; padding:7px 12px !important; font-size:13px !important; border-radius:10px !important; background:#25d366; color:#fff; box-shadow:none !important; }
+    .stu-month-table { border-collapse:collapse; font-size:11px; white-space:nowrap; }
+    .stu-month-table th, .stu-month-table td { border:1px solid #cbd5e1; padding:3px 4px; text-align:center; }
+    .stu-month-table th { background:#e0e7ff; }
+    .stu-month-table td.nm { text-align:left; font-weight:700; }
+    .stu-month-table .sun { background:#f1f5f9; color:#94a3b8; }
+    .stu-month-table .abs { color:#dc2626; font-weight:900; }
+    .stu-month-table .rec { color:#d97706; font-weight:900; }
+</style>
 </head>
 <body data-view="form" data-report="daily">
 
@@ -424,6 +446,92 @@
         </button>
       </div>
       <div id="principalClassMsg" style="text-align:center; font-weight:700; margin-top:8px; font-size:13px;"></div>
+    </div>
+  </div>
+
+
+  <!-- 👥 વિદ્યાર્થી યાદી મોડલ (આચાર્યશ્રી) -->
+  <div id="studentListModal" class="modal-overlay" style="z-index: 100080;">
+    <div class="modal-card" style="max-width: 640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
+        <h3 style="font-size:17px; font-weight:800; color:#0f766e; margin:0;">👥 વિદ્યાર્થી યાદી</h3>
+        <span onclick="closeStudentListModal()" style="cursor:pointer; font-size:24px; font-weight:bold; color:#64748b; line-height:1;">×</span>
+      </div>
+
+      <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#7e22ce; margin-bottom:6px;">📲 પરિણામ પત્રકમાંથી સીધી યાદી લાવો</div>
+        <p style="font-size:12.5px; color:#475569; margin:0 0 8px 0; font-weight:600;">
+          તમારી શાળાના DISE કોડ પ્રમાણે પરિણામ પત્રકમાંથી વિદ્યાર્થીનું નામ, કુમાર/કન્યા, જાતિ, જન્મ તારીખ અને વાલીનો મોબાઇલ નંબર આવશે. શાળા છોડી ગયેલા વિદ્યાર્થી નહીં આવે.
+        </p>
+        <button type="button" onclick="fetchStudentsFromResultSheet()" style="width:auto; margin:0; padding:10px 16px; font-size:14px; background:#9333ea; box-shadow:none;">📲 પરિણામ પત્રકમાંથી યાદી લાવો</button>
+        <div id="resultSheetImportArea" style="margin-top:10px;"></div>
+      </div>
+
+      <div style="background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#0f766e; margin-bottom:6px;">📥 Excel / CSV ફાઇલથી યાદી લાવો</div>
+        <p style="font-size:12.5px; color:#475569; margin:0 0 8px 0; font-weight:600;">
+          કૉલમ આ ક્રમમાં રાખો: <b>ધોરણ-વર્ગ, વ.પ. નં, નામ, કુમાર/કન્યા, જાતિ, જન્મ તારીખ, વાલીનો મોબાઇલ</b>.
+          પરિણામ પત્રકમાંથી વિદ્યાર્થી યાદી Excel માં કાઢીને એ ફાઇલ અહીં પસંદ કરો, અથવા Excel માંથી કૉપી કરીને નીચે પેસ્ટ કરો.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <label style="width:auto; margin:0; padding:9px 14px; font-size:13.5px; background:#0d9488; color:#fff; border-radius:10px; font-weight:800; cursor:pointer;">
+            📂 Excel / CSV ફાઇલ પસંદ કરો
+            <input type="file" id="studentFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleStudentFile(this)">
+          </label>
+          <button type="button" onclick="downloadStudentTemplate()" style="width:auto; margin:0; padding:9px 14px; font-size:13.5px; background:#475569; box-shadow:none;">⬇️ નમૂના ફાઇલ</button>
+        </div>
+        <textarea id="studentPasteBox" rows="4" placeholder="અહીં Excel માંથી કૉપી કરેલી યાદી પેસ્ટ કરો..." style="font-size:13px; padding:9px;"></textarea>
+        <button type="button" onclick="parseStudentPaste()" style="width:auto; margin:8px 0 0 0; padding:9px 14px; font-size:13.5px; background:#2563eb; box-shadow:none;">પેસ્ટ કરેલી યાદી ચકાસો</button>
+        <div id="studentImportPreview" style="font-size:13px; font-weight:700; margin-top:10px;"></div>
+        <button type="button" id="btnSaveImportedStudents" onclick="saveImportedStudents()" style="display:none; width:auto; margin:10px 0 0 0; padding:10px 16px; font-size:14px; background:#16a34a; box-shadow:none;">💾 આ યાદી સેવ કરો</button>
+      </div>
+
+      <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#1d4ed8; margin-bottom:8px;" id="stuFormTitle">➕ એક વિદ્યાર્થી ઉમેરો</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <select id="stuFormGrade" style="padding:9px; font-size:14px;"></select>
+          <input type="text" id="stuFormRoll" placeholder="વ.પ. નં" style="padding:9px; font-size:14px;">
+          <input type="text" id="stuFormName" placeholder="વિદ્યાર્થીનું નામ" style="padding:9px; font-size:14px; grid-column:span 2;">
+          <select id="stuFormGender" style="padding:9px; font-size:14px;">
+            <option value="">કુમાર / કન્યા</option><option value="કુમાર">કુમાર</option><option value="કન્યા">કન્યા</option>
+          </select>
+          <input type="text" id="stuFormCaste" placeholder="જાતિ" style="padding:9px; font-size:14px;">
+          <input type="text" id="stuFormDob" placeholder="જન્મ તારીખ (dd/mm/yyyy)" style="padding:9px; font-size:14px;">
+          <input type="tel" id="stuFormMobile" placeholder="વાલીનો મોબાઇલ" maxlength="10" style="padding:9px; font-size:14px;">
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button type="button" onclick="saveManualStudent()" style="width:auto; margin:0; padding:9px 16px; font-size:14px; background:#2563eb; box-shadow:none;">💾 સેવ કરો</button>
+          <button type="button" onclick="resetStudentForm()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#64748b; box-shadow:none;">રદ કરો</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+        <b style="font-size:14px;">હાલની યાદી</b>
+        <select id="stuListFilter" onchange="renderStudentListTable()" style="width:auto; padding:7px; font-size:13.5px;"></select>
+        <span id="stuListCount" style="font-size:13px; font-weight:700; color:#475569;"></span>
+      </div>
+      <div id="studentListTableWrap" style="overflow:auto; max-height:300px; border:1.5px solid #e2e8f0; border-radius:10px;"></div>
+      <div id="studentListMsg" style="text-align:center; font-weight:700; margin-top:8px; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- 📅 વિદ્યાર્થીવાર માસિક હાજરી પત્રક મોડલ -->
+  <div id="studentMonthModal" class="modal-overlay" style="z-index: 100085;">
+    <div class="modal-card" style="max-width: 860px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
+        <h3 style="font-size:17px; font-weight:800; color:#1d4ed8; margin:0;">📅 વિદ્યાર્થીવાર માસિક હાજરી પત્રક</h3>
+        <span onclick="closeStudentMonthModal()" style="cursor:pointer; font-size:24px; font-weight:bold; color:#64748b; line-height:1;">×</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <select id="stuMonthGrade" style="width:auto; padding:9px; font-size:14px;"></select>
+        <input type="month" id="stuMonthInput" style="width:auto; padding:8px; font-size:14px;">
+        <button type="button" onclick="loadStudentMonth()" style="width:auto; margin:0; padding:9px 16px; font-size:14px; background:#2563eb; box-shadow:none;">પત્રક બનાવો</button>
+        <button type="button" onclick="printStudentMonth()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#475569; box-shadow:none;">🖨️ પ્રિન્ટ</button>
+        <button type="button" onclick="downloadStudentMonthExcel()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#16a34a; box-shadow:none;">⬇️ Excel</button>
+      </div>
+      <div style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:8px;">✓ હાજર &nbsp; <span style="color:#dc2626;">✗ ગેરહાજર</span> &nbsp; <span style="color:#d97706;">◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span style="color:#7c3aed;">મો = રિસેસ બાદ મોડા</span> &nbsp; ખાલી = હાજરી ભરાઈ નથી / રજા</div>
+      <div id="studentMonthWrap" style="overflow:auto; max-height:55vh;"></div>
+      <div id="studentMonthMsg" style="text-align:center; font-weight:700; margin-top:8px; font-size:13px;"></div>
     </div>
   </div>
 
@@ -676,6 +784,16 @@
             </select>
           </div>
 
+
+          <div class="section" id="studentAttSection" style="display:none; border:2px solid #0d9488; background:#f0fdfa;">
+            <div class="section-title" style="color:#0f766e;">👥 નામવાર હાજરી <span id="studentAttSummary" style="font-size:13px; color:#475569;"></span></div>
+            <div id="studentAttList"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+              <button type="button" onclick="openStudentListModal()" style="width:auto; margin:0; padding:8px 13px; font-size:13px; background:#0d9488; box-shadow:none;">👥 વિદ્યાર્થી યાદી</button>
+              <button type="button" onclick="openStudentMonthModal()" style="width:auto; margin:0; padding:8px 13px; font-size:13px; background:#2563eb; box-shadow:none;">📅 માસિક હાજરી પત્રક</button>
+            </div>
+          </div>
+
           <div class="section section-reg">
             <div class="section-title"><span class="step-badge">2</span>રજિસ્ટર સંખ્યા</div>
             <div class="row">
@@ -724,6 +842,12 @@
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <button type="button" onclick="openPrincipalClassModal()" style="background: linear-gradient(135deg, #0d9488, #0f766e); padding: 12px; font-size: 14.5px; margin: 0; box-shadow: none;">
               🏫 શાળાના ધોરણ અને વર્ગો સેટ કરો
+            </button>
+            <button type="button" onclick="openStudentListModal()" style="background: linear-gradient(135deg, #0891b2, #0e7490); padding: 12px; font-size: 14.5px; margin: 0; box-shadow: none;">
+              👥 વિદ્યાર્થી યાદી ઉમેરો / સુધારો
+            </button>
+            <button type="button" onclick="openStudentMonthModal()" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); padding: 12px; font-size: 14.5px; margin: 0; box-shadow: none;">
+              📅 વિદ્યાર્થીવાર માસિક હાજરી પત્રક
             </button>
             <button type="button" id="btnManualTransfer" onclick="manualDataTransfer()" style="background: linear-gradient(135deg, #6d28d9, #8b5cf6); padding: 12px; font-size: 14.5px; margin: 0; box-shadow: none;">
               ⚡ આજનો ડેટા History માં ટ્રાન્સફર કરો
@@ -2072,6 +2196,742 @@
       }
     }
 
+    // ================= 👥 વિદ્યાર્થી યાદી અને નામવાર હાજરી =================
+    var studentGradeCache = {};
+    var studentListAll = null;
+    var pendingImportStudents = null;
+    var editingStudentId = "";
+    var lastStudentMonth = null;
+
+    function stuEsc(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function stuJs(s) { return "'" + String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
+    function stuPin() {
+      return sessionStorage.getItem('super_admin_pin') || sessionStorage.getItem('attendance_admin_cred_' + activeDiseCode) || "";
+    }
+    function stuSort(list) {
+      return list.slice().sort(function(a, b) {
+        var ra = parseInt(a.roll, 10), rb = parseInt(b.roll, 10);
+        if (!isNaN(ra) && !isNaN(rb) && ra !== rb) return ra - rb;
+        if (!isNaN(ra) && isNaN(rb)) return -1;
+        if (isNaN(ra) && !isNaN(rb)) return 1;
+        return String(a.name).localeCompare(String(b.name), 'gu');
+      });
+    }
+    function stuGradeKey(g) {
+      var s = String(g || "").trim();
+      var gujDigits = {'૦':'0','૧':'1','૨':'2','૩':'3','૪':'4','૫':'5','૬':'6','૭':'7','૮':'8','૯':'9'};
+      s = s.replace(/[૦-૯]/g, function(c) { return gujDigits[c]; });
+      var base = "";
+      if (/બા\.?વા|બાલવાટિકા|બાળવાટિકા|balvatika/i.test(s)) base = "BV";
+      else {
+        var m = s.match(/(\d{1,2})/);
+        if (m) base = String(parseInt(m[1], 10));
+      }
+      if (!base) return "";
+      var sec = "";
+      var secMap = {'અ':'A','બ':'B','ક':'C','ડ':'D','ઇ':'E','ઈ':'E'};
+      var rest = s.replace(/ધોરણ/g, "").replace(/બા\.?વા\.?/g, "").replace(/બાલવાટિકા|બાળવાટિકા/g, "").replace(/\d+/g, "");
+      for (var ch in secMap) { if (rest.indexOf(ch) > -1) { sec = secMap[ch]; break; } }
+      if (!sec) {
+        var em = rest.match(/[A-Ea-e]/);
+        if (em) sec = em[0].toUpperCase();
+      }
+      return base + sec;
+    }
+    function stuMatchGrade(raw) {
+      var grades = currentSchoolGradesOnly || [];
+      var s = String(raw || "").trim();
+      if (grades.indexOf(s) > -1) return s;
+      var key = stuGradeKey(s);
+      if (!key) return "";
+      for (var i = 0; i < grades.length; i++) {
+        if (stuGradeKey(grades[i]) === key) return grades[i];
+      }
+      var baseOnly = key.replace(/[A-E]$/, "");
+      var matches = grades.filter(function(g) { return stuGradeKey(g).replace(/[A-E]$/, "") === baseOnly; });
+      if (matches.length === 1) return matches[0];
+      return "";
+    }
+    function stuGenderNorm(v) {
+      var s = String(v || "").trim();
+      if (/કન્યા|છોકરી|સ્ત્રી|female|girl|^f$/i.test(s)) return "કન્યા";
+      if (/કુમાર|છોકરો|પુરુષ|male|boy|^m$/i.test(s)) return "કુમાર";
+      return s;
+    }
+    function stuDobNorm(v) {
+      if (v === null || v === undefined || v === "") return "";
+      if (typeof v === "number" && v > 20000 && v < 80000) {
+        var d0 = new Date(Math.round((v - 25569) * 86400 * 1000));
+        return String(d0.getUTCDate()).padStart(2, '0') + "/" + String(d0.getUTCMonth() + 1).padStart(2, '0') + "/" + d0.getUTCFullYear();
+      }
+      var s = String(v).trim();
+      var m = s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+      if (m) return m[3].padStart(2, '0') + "/" + m[2].padStart(2, '0') + "/" + m[1];
+      m = s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+      if (m) {
+        var y = m[3].length === 2 ? "20" + m[3] : m[3];
+        return m[1].padStart(2, '0') + "/" + m[2].padStart(2, '0') + "/" + y;
+      }
+      return s;
+    }
+    function stuMobileNorm(v) {
+      var d = String(v || "").replace(/\D/g, "");
+      return d.length > 10 ? d.slice(-10) : d;
+    }
+
+    function renderStudentAttendance(grade) {
+      var panel = document.getElementById('studentAttSection');
+      if (!panel) return;
+      if (!grade || grade.indexOf("કુલ") > -1 || viewMode === "HISTORY") { panel.style.display = 'none'; return; }
+      panel.style.display = 'block';
+      var listEl = document.getElementById('studentAttList');
+      var sumEl = document.getElementById('studentAttSummary');
+      var cache = studentGradeCache[grade];
+
+      if (!cache) {
+        studentGradeCache[grade] = { loading: true, students: [], absent: {}, wa: {} };
+        listEl.innerHTML = "<p style='font-weight:700; color:#0f766e; margin:6px 0;'>⏳ વિદ્યાર્થી યાદી લોડ થઈ રહી છે...</p>";
+        sumEl.innerText = "";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              studentGradeCache[grade] = { students: stuSort(res.students || []), absent: res.todayAbsent || {}, wa: res.waToday || {} };
+            } else {
+              studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
+            }
+            if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
+          })
+          .withFailureHandler(function() {
+            studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
+            if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
+          })
+          .getStudentGradeData(activeDiseCode, grade);
+        return;
+      }
+      if (cache.loading) return;
+
+      if (cache.error) {
+        sumEl.innerText = "";
+        listEl.innerHTML = "<p style='font-weight:700; color:#b45309; margin:6px 0;'>વિદ્યાર્થી યાદી લોડ થઈ શકી નથી. હાલ સંખ્યા જાતે ભરો.</p>";
+        stuUnlockCounts();
+        return;
+      }
+      if (!cache.students.length) {
+        sumEl.innerText = "";
+        listEl.innerHTML = "<p style='font-weight:700; color:#475569; margin:6px 0;'>આ વર્ગની વિદ્યાર્થી યાદી હજી નથી. આચાર્યશ્રી એડમિન લોગિન કરીને નીચેના બટનથી યાદી ઉમેરે તો અહીં નામવાર હાજરી આવશે. ત્યાં સુધી સંખ્યા જાતે ભરો.</p>";
+        stuUnlockCounts();
+        return;
+      }
+
+      var absentCount = 0;
+      var html = "";
+      cache.students.forEach(function(st) {
+        var status = cache.absent[st.id] || "P";
+        if (status === "A") absentCount++;
+        var rowCls = status === "A" ? "stu-row absent" : (status === "P" ? "stu-row" : "stu-row recess");
+        var meta = [st.gender, st.caste, st.dob ? "જ.તા. " + st.dob : ""].filter(Boolean).join(" • ");
+        html += "<div class='" + rowCls + "'>";
+        html += "<div class='stu-name'>" + stuEsc(st.roll ? st.roll + ". " : "") + stuEsc(st.name) + "</div>";
+        if (meta) html += "<div class='stu-meta'>" + stuEsc(meta) + "</div>";
+        html += "<div class='stu-btns'>";
+        html += "<button type='button' class='stu-btn" + (status === "P" ? " on-p" : "") + "' onclick=\"setStudentStatus(" + stuJs(grade) + "," + stuJs(st.id) + ",'P')\">✅ હાજર</button>";
+        html += "<button type='button' class='stu-btn" + (status === "A" ? " on-a" : "") + "' onclick=\"setStudentStatus(" + stuJs(grade) + "," + stuJs(st.id) + ",'A')\">❌ ગેરહાજર</button>";
+        html += "<button type='button' class='stu-btn" + (status === "RA" ? " on-ra" : "") + "' onclick=\"setStudentStatus(" + stuJs(grade) + "," + stuJs(st.id) + ",'RA')\">🕐 રિસેસ બાદ ગેર</button>";
+        html += "<button type='button' class='stu-btn" + (status === "RL" ? " on-rl" : "") + "' onclick=\"setStudentStatus(" + stuJs(grade) + "," + stuJs(st.id) + ",'RL')\">⏰ મોડા આવ્યા</button>";
+        html += "</div>";
+        if (status !== "P") {
+          var wa = cache.wa[st.id];
+          if (st.mobile && st.mobile.length === 10) {
+            html += "<button type='button' class='stu-wa-btn' onclick=\"sendStudentWhatsApp(" + stuJs(grade) + "," + stuJs(st.id) + ")\">💬 વાલીને WhatsApp કરો</button>";
+            if (wa) html += " <span style='font-size:12.5px; font-weight:800; color:#15803d;'>✓ જાણ મોકલી છે (" + stuEsc(wa.time) + ")</span>";
+          } else {
+            html += "<div style='font-size:12.5px; font-weight:800; color:#b45309; margin-top:6px;'>વાલીનો મોબાઇલ નંબર નોંધાયેલ નથી</div>";
+          }
+        }
+        html += "</div>";
+      });
+      listEl.innerHTML = html;
+      sumEl.innerText = "(કુલ " + cache.students.length + " • હાજર " + (cache.students.length - absentCount) + " • ગેરહાજર " + absentCount + ")";
+      stuSyncCounts(grade);
+    }
+
+    function stuUnlockCounts() {
+      ['regBoys', 'regGirls', 'preBoys', 'preGirls'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el && viewMode !== "HISTORY") { el.readOnly = false; el.classList.remove('readonly'); }
+      });
+    }
+    function stuSyncCounts(grade) {
+      var cache = studentGradeCache[grade];
+      if (!cache || !cache.students.length) return;
+      var rB = 0, rG = 0, pB = 0, pG = 0;
+      cache.students.forEach(function(st) {
+        var absent = (cache.absent[st.id] || "P") === "A";
+        if (st.gender === "કન્યા") { rG++; if (!absent) pG++; }
+        else { rB++; if (!absent) pB++; }
+      });
+      document.getElementById('regBoys').value = rB;
+      document.getElementById('regGirls').value = rG;
+      document.getElementById('preBoys').value = pB;
+      document.getElementById('preGirls').value = pG;
+      ['regBoys', 'regGirls', 'preBoys', 'preGirls'].forEach(function(id) {
+        var el = document.getElementById(id);
+        el.readOnly = true; el.classList.add('readonly');
+      });
+      calculateTotals();
+    }
+    function setStudentStatus(grade, id, status) {
+      var cache = studentGradeCache[grade];
+      if (!cache) return;
+      if (status === "P") delete cache.absent[id];
+      else cache.absent[id] = status;
+      renderStudentAttendance(grade);
+    }
+    function collectStudentAbsent(grade) {
+      var cache = studentGradeCache[grade];
+      if (!cache || cache.error || cache.loading || !cache.students.length) return null;
+      var out = {};
+      for (var k in cache.absent) out[k] = cache.absent[k];
+      return out;
+    }
+
+    function sendStudentWhatsApp(grade, id) {
+      var cache = studentGradeCache[grade];
+      if (!cache) return;
+      var st = null;
+      cache.students.forEach(function(s) { if (s.id === id) st = s; });
+      if (!st || !st.mobile) return;
+      var status = cache.absent[id] || "A";
+      var female = st.gender === "કન્યા";
+      var palya = female ? "આપની પાલ્યા" : "આપનો પાલ્ય";
+      var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
+      var weekdays = ["રવિવાર", "સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવાર"];
+      var today = new Date();
+      var dateStr = String(today.getDate()).padStart(2, '0') + "/" + String(today.getMonth() + 1).padStart(2, '0') + "/" + today.getFullYear() + " (" + weekdays[today.getDay()] + ")";
+      var msg = "";
+      if (status === "RA") {
+        msg = "નમસ્તે વાલીશ્રી 🙏\n\n" + school + " તરફથી જાણ કરવામાં આવે છે કે " + palya + " *" + st.name + "* (" + grade + ") આજે, તા. " + dateStr + " રિસેસ બાદ શાળામાં " + (female ? "આવી નથી" : "આવ્યો નથી") + ".\n\nબાળક ઘરે પહોંચ્યું હોય તો કૃપા કરીને તરત વર્ગ શિક્ષકને જાણ કરશો. રિસેસ બાદ શાળા છોડતા પહેલા વર્ગ શિક્ષકની રજા લેવી જરૂરી છે, એ બાળકને સમજાવવા વિનંતી છે.\n\nસહકાર બદલ આભાર. 🙏\n\n— વર્ગ શિક્ષક\n" + school;
+      } else if (status === "RL") {
+        msg = "નમસ્તે વાલીશ્રી 🙏\n\n" + school + " તરફથી જાણ કરવામાં આવે છે કે " + palya + " *" + st.name + "* (" + grade + ") આજે, તા. " + dateStr + " રિસેસ બાદ શાળામાં " + (female ? "મોડી આવી છે" : "મોડો આવ્યો છે") + ".\n\nમોડા આવવાથી બાળકનો અભ્યાસ છૂટે છે, તેથી બાળક સમયસર શાળાએ પહોંચે એનું ધ્યાન રાખવા વિનંતી છે. કોઈ ખાસ કારણ હોય તો વર્ગ શિક્ષકને જાણ કરશો.\n\nસહકાર બદલ આભાર. 🙏\n\n— વર્ગ શિક્ષક\n" + school;
+      } else {
+        msg = "નમસ્તે વાલીશ્રી 🙏\n\n" + school + " તરફથી જાણ કરવામાં આવે છે કે " + palya + " *" + st.name + "* (" + grade + ") આજે, તા. " + dateStr + " શાળામાં " + (female ? "આવી નથી" : "આવ્યો નથી") + ".\n\nબાળકની તબિયત સારી ન હોય કે કોઈ અન્ય કારણ હોય તો કૃપા કરીને વર્ગ શિક્ષકને જાણ કરવા વિનંતી છે. કારણ વગર ગેરહાજર રહેવાથી બાળકનો અભ્યાસ પાછળ રહી જાય છે, તેથી બાળકને નિયમિત શાળાએ મોકલવા ખાસ વિનંતી છે.\n\nસહકાર બદલ આભાર. 🙏\n\n— વર્ગ શિક્ષક\n" + school;
+      }
+      window.open("https://wa.me/91" + st.mobile + "?text=" + encodeURIComponent(msg), "_blank");
+      var timeStr = today.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      cache.wa[id] = { time: timeStr, type: status };
+      renderStudentAttendance(grade);
+      google.script.run
+        .withSuccessHandler(function() {})
+        .withFailureHandler(function() {})
+        .markWhatsAppSent(activeDiseCode, grade, id, status);
+    }
+
+
+    // ---------- વિદ્યાર્થી યાદી: લાવવી / સુધારવી (આચાર્યશ્રી) ----------
+    function openStudentListModal() {
+      if (!isAuthorizedUser && !isSuperAdminUser) { openAdminLoginModal(); return; }
+      var gradeOpts = (currentSchoolGradesOnly || []).map(function(g) {
+        return "<option value='" + stuEsc(g) + "'>" + stuEsc(g) + "</option>";
+      }).join("");
+      document.getElementById('stuFormGrade').innerHTML = gradeOpts;
+      document.getElementById('stuListFilter').innerHTML = "<option value=''>બધા વર્ગ</option>" + gradeOpts;
+      document.getElementById('studentListMsg').innerHTML = "";
+      document.getElementById('studentListModal').style.display = 'flex';
+      loadStudentListAll();
+    }
+    function closeStudentListModal() { document.getElementById('studentListModal').style.display = 'none'; }
+    function loadStudentListAll() {
+      document.getElementById('studentListTableWrap').innerHTML = "<p style='padding:12px; font-weight:700;'>⏳ યાદી લોડ થઈ રહી છે...</p>";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) { studentListAll = res.students || []; renderStudentListTable(); }
+          else document.getElementById('studentListTableWrap').innerHTML = "<p style='padding:12px; font-weight:700; color:#dc2626;'>" + stuEsc(res ? res.message : "યાદી લોડ થઈ શકી નથી.") + "</p>";
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('studentListTableWrap').innerHTML = "<p style='padding:12px; font-weight:700; color:#dc2626;'>સર્વર એરર: " + stuEsc(err.message) + "</p>";
+        })
+        .getStudentListAdmin(activeDiseCode, stuPin());
+    }
+    function renderStudentListTable() {
+      var wrap = document.getElementById('studentListTableWrap');
+      if (!studentListAll) return;
+      var filter = document.getElementById('stuListFilter').value;
+      var rows = stuSort(studentListAll.filter(function(s) { return !filter || s.grade === filter; }));
+      document.getElementById('stuListCount').innerText = "કુલ " + studentListAll.length + " વિદ્યાર્થી";
+      if (!rows.length) { wrap.innerHTML = "<p style='padding:12px; font-weight:700; color:#475569;'>યાદી ખાલી છે. ઉપરથી Excel ફાઇલ લાવો અથવા એક-એક વિદ્યાર્થી ઉમેરો.</p>"; return; }
+      var html = "<table style='width:100%; border-collapse:collapse; font-size:13px; white-space:nowrap;'>";
+      html += "<tr style='background:#ccfbf1;'><th style='padding:6px; text-align:left;'>વર્ગ</th><th style='padding:6px;'>વ.પ.</th><th style='padding:6px; text-align:left;'>નામ</th><th style='padding:6px;'>કુમાર/કન્યા</th><th style='padding:6px;'>જાતિ</th><th style='padding:6px;'>જન્મ તારીખ</th><th style='padding:6px;'>મોબાઇલ</th><th style='padding:6px;'></th></tr>";
+      rows.forEach(function(s) {
+        html += "<tr style='border-top:1px solid #e2e8f0;'><td style='padding:6px;'>" + stuEsc(s.grade) + "</td><td style='padding:6px; text-align:center;'>" + stuEsc(s.roll) + "</td><td style='padding:6px; font-weight:700;'>" + stuEsc(s.name) + "</td><td style='padding:6px; text-align:center;'>" + stuEsc(s.gender) + "</td><td style='padding:6px; text-align:center;'>" + stuEsc(s.caste) + "</td><td style='padding:6px; text-align:center;'>" + stuEsc(s.dob) + "</td><td style='padding:6px; text-align:center;'>" + stuEsc(s.mobile) + "</td>";
+        html += "<td style='padding:6px;'><button type='button' onclick=\"editStudent(" + stuJs(s.id) + ")\" style='width:auto; margin:0 4px 0 0; padding:4px 9px; font-size:12px; background:#2563eb; box-shadow:none;'>સુધારો</button>";
+        html += "<button type='button' onclick=\"deleteStudent(" + stuJs(s.id) + ")\" style='width:auto; margin:0; padding:4px 9px; font-size:12px; background:#dc2626; box-shadow:none;'>ડિલીટ</button></td></tr>";
+      });
+      html += "</table>";
+      wrap.innerHTML = html;
+    }
+    function saveStudentListToServer(students, doneMsg) {
+      var msg = document.getElementById('studentListMsg');
+      msg.innerHTML = "<span style='color:#0284c7;'>⏳ સેવ થઈ રહ્યું છે...</span>";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            studentListAll = students;
+            studentGradeCache = {};
+            msg.innerHTML = "<span style='color:#15803d;'>" + stuEsc(doneMsg || res.message) + "</span>";
+            renderStudentListTable();
+            var g = document.getElementById('grade').value;
+            if (g) renderStudentAttendance(g);
+          } else {
+            msg.innerHTML = "<span style='color:#dc2626;'>❌ " + stuEsc(res ? res.message : "સેવ નિષ્ફળ") + "</span>";
+          }
+        })
+        .withFailureHandler(function(err) {
+          msg.innerHTML = "<span style='color:#dc2626;'>❌ સર્વર એરર: " + stuEsc(err.message) + "</span>";
+        })
+        .saveStudentList(activeDiseCode, stuPin(), students);
+    }
+    function resetStudentForm() {
+      editingStudentId = "";
+      document.getElementById('stuFormTitle').innerText = "➕ એક વિદ્યાર્થી ઉમેરો";
+      ['stuFormRoll', 'stuFormName', 'stuFormCaste', 'stuFormDob', 'stuFormMobile'].forEach(function(id) { document.getElementById(id).value = ""; });
+      document.getElementById('stuFormGender').value = "";
+    }
+    function editStudent(id) {
+      if (!studentListAll) return;
+      var s = null;
+      studentListAll.forEach(function(x) { if (x.id === id) s = x; });
+      if (!s) return;
+      editingStudentId = id;
+      document.getElementById('stuFormTitle').innerText = "✏️ વિદ્યાર્થી સુધારો: " + s.name;
+      document.getElementById('stuFormGrade').value = s.grade;
+      document.getElementById('stuFormRoll').value = s.roll || "";
+      document.getElementById('stuFormName').value = s.name || "";
+      document.getElementById('stuFormGender').value = s.gender || "";
+      document.getElementById('stuFormCaste').value = s.caste || "";
+      document.getElementById('stuFormDob').value = s.dob || "";
+      document.getElementById('stuFormMobile').value = s.mobile || "";
+    }
+    function deleteStudent(id) {
+      if (!studentListAll) return;
+      var s = null;
+      studentListAll.forEach(function(x) { if (x.id === id) s = x; });
+      if (!s) return;
+      if (!confirm("⚠️ " + s.name + " (" + s.grade + ") ને યાદીમાંથી કાઢી નાખવો છે?\nજૂની નામવાર હાજરી એમ જ રહેશે.")) return;
+      saveStudentListToServer(studentListAll.filter(function(x) { return x.id !== id; }), "✅ વિદ્યાર્થી કાઢી નાખ્યો છે.");
+    }
+    function saveManualStudent() {
+      if (!studentListAll) return alert("યાદી હજી લોડ થઈ નથી, થોડી વાર પછી ફરી પ્રયત્ન કરો.");
+      var name = document.getElementById('stuFormName').value.trim();
+      var grade = document.getElementById('stuFormGrade').value;
+      if (!name || !grade) return alert("ધોરણ-વર્ગ અને નામ જરૂરી છે.");
+      var rec = {
+        id: editingStudentId || ("ST" + Date.now() + "_" + Math.floor(Math.random() * 100000)),
+        grade: grade,
+        roll: document.getElementById('stuFormRoll').value.trim(),
+        name: name,
+        gender: document.getElementById('stuFormGender').value,
+        caste: document.getElementById('stuFormCaste').value.trim(),
+        dob: stuDobNorm(document.getElementById('stuFormDob').value.trim()),
+        mobile: stuMobileNorm(document.getElementById('stuFormMobile').value)
+      };
+      var list = studentListAll.slice();
+      if (editingStudentId) {
+        list = list.map(function(x) { return x.id === editingStudentId ? rec : x; });
+      } else list.push(rec);
+      resetStudentForm();
+      saveStudentListToServer(list, "✅ વિદ્યાર્થી સેવ થઈ ગયો છે.");
+    }
+    function downloadStudentTemplate() {
+      var grades = currentSchoolGradesOnly || [];
+      var csv = "ધોરણ-વર્ગ,વ.પ. નં,વિદ્યાર્થીનું નામ,કુમાર/કન્યા,જાતિ,જન્મ તારીખ,વાલીનો મોબાઇલ\n";
+      csv += (grades[0] || "બા.વા. અ") + ",1,ઉદાહરણ નામ અહીં લખો,કુમાર,જાતિ અહીં,01/06/2020,9876543210\n";
+      var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "વિદ્યાર્થી_યાદી_નમૂનો.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function handleStudentFile(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') { alert("Excel વાંચવાની સુવિધા લોડ થઈ નથી. ઇન્ટરનેટ ચકાસીને ફરી ખોલો, અથવા Excel માંથી કૉપી કરીને પેસ્ટ કરો."); return; }
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+          previewStudentImport(rows);
+        } catch (err) { alert("ફાઇલ વાંચી શકાઈ નથી: " + err.message); }
+        input.value = "";
+      };
+      reader.readAsArrayBuffer(file);
+    }
+    function parseStudentPaste() {
+      var text = document.getElementById('studentPasteBox').value.trim();
+      if (!text) return alert("પહેલા યાદી પેસ્ટ કરો.");
+      var rows = text.split(/\r?\n/).map(function(line) {
+        return line.indexOf("\t") > -1 ? line.split("\t") : line.split(",");
+      });
+      previewStudentImport(rows);
+    }
+    function previewStudentImport(rows) {
+      rows = (rows || []).filter(function(r) { return r && r.some(function(c) { return String(c).trim() !== ""; }); });
+      var preview = document.getElementById('studentImportPreview');
+      document.getElementById('btnSaveImportedStudents').style.display = 'none';
+      pendingImportStudents = null;
+      if (!rows.length) { preview.innerHTML = "<span style='color:#dc2626;'>યાદીમાં કંઈ મળ્યું નથી.</span>"; return; }
+      var col = { grade: 0, roll: 1, name: 2, gender: 3, caste: 4, dob: 5, mobile: 6 };
+      var startRow = 0;
+      var headerRow = -1;
+      for (var hr = 0; hr < Math.min(rows.length, 10); hr++) {
+        var joined = rows[hr].join(" ");
+        if (/નામ|name/i.test(joined) && /ધોરણ|વર્ગ|મોબાઇલ|જાતિ|જન્મ|class|mobile/i.test(joined)) { headerRow = hr; break; }
+      }
+      if (headerRow > -1) {
+        startRow = headerRow + 1;
+        col = { grade: -1, roll: -1, name: -1, gender: -1, caste: -1, dob: -1, mobile: -1 };
+        rows[headerRow].forEach(function(cell, i) {
+          var h = String(cell).trim();
+          if (/મોબાઇલ|mobile|phone|સંપર્ક/i.test(h)) col.mobile = i;
+          else if (/જન્મ|dob|birth/i.test(h)) col.dob = i;
+          else if (/જેન્ડર|લિંગ|gender|કુમાર|કન્યા/i.test(h)) col.gender = i;
+          else if (/જાતિ|caste|category|કેટેગરી/i.test(h)) col.caste = i;
+          else if (/વ\.પ|રોલ|roll|ક્રમ/i.test(h)) col.roll = i;
+          else if (/ધોરણ|વર્ગ|class|grade|std/i.test(h)) col.grade = i;
+          else if (/નામ|name/i.test(h)) col.name = i;
+        });
+        if (col.name === -1 || col.grade === -1) {
+          preview.innerHTML = "<span style='color:#dc2626;'>ફાઇલમાં 'ધોરણ-વર્ગ' અને 'નામ' ના કૉલમ મળ્યા નથી. નમૂના ફાઇલ મુજબ કૉલમ ગોઠવો.</span>";
+          return;
+        }
+      }
+      function cell(r, i) { return i >= 0 && r[i] !== undefined ? r[i] : ""; }
+      var students = [], unmatchedGrades = {}, skipped = 0, blankGender = 0, blankMobile = 0;
+      for (var i = startRow; i < rows.length; i++) {
+        var r = rows[i];
+        var name = String(cell(r, col.name)).trim();
+        if (!name) { skipped++; continue; }
+        var rawGrade = String(cell(r, col.grade)).trim();
+        var grade = stuMatchGrade(rawGrade);
+        if (!grade) { unmatchedGrades[rawGrade || "(ખાલી)"] = true; skipped++; continue; }
+        var gender = stuGenderNorm(cell(r, col.gender));
+        if (gender !== "કુમાર" && gender !== "કન્યા") blankGender++;
+        var mobile = stuMobileNorm(cell(r, col.mobile));
+        if (mobile.length !== 10) blankMobile++;
+        students.push({
+          id: "",
+          grade: grade,
+          roll: String(cell(r, col.roll)).trim(),
+          name: name,
+          gender: gender,
+          caste: String(cell(r, col.caste)).trim(),
+          dob: stuDobNorm(cell(r, col.dob)),
+          mobile: mobile
+        });
+      }
+      if (!students.length) {
+        preview.innerHTML = "<span style='color:#dc2626;'>એક પણ વિદ્યાર્થી મળ્યો નથી. ધોરણ-વર્ગના નામ શાળાના વર્ગો સાથે મળતા હોવા જોઈએ.</span>";
+        return;
+      }
+      var perGrade = {};
+      students.forEach(function(s) { perGrade[s.grade] = (perGrade[s.grade] || 0) + 1; });
+      var summary = Object.keys(perGrade).map(function(g) { return g + ": " + perGrade[g]; }).join(" • ");
+      var warn = "";
+      var unmatched = Object.keys(unmatchedGrades);
+      if (unmatched.length) warn += "<br><span style='color:#b45309;'>⚠️ આ ધોરણ-વર્ગ મળ્યા નહીં, એ વિદ્યાર્થી છોડી દીધા છે: " + stuEsc(unmatched.join(", ")) + "</span>";
+      if (blankGender) warn += "<br><span style='color:#b45309;'>⚠️ " + blankGender + " વિદ્યાર્થીમાં કુમાર/કન્યા ખાલી છે, એ કુમારમાં ગણાશે. ફાઇલમાં સુધારીને ફરી લાવો તો સારું.</span>";
+      if (blankMobile) warn += "<br><span style='color:#b45309;'>⚠️ " + blankMobile + " વિદ્યાર્થીમાં વાલીનો મોબાઇલ નથી અથવા અધૂરો છે.</span>";
+      preview.innerHTML = "<span style='color:#15803d;'>✅ કુલ " + students.length + " વિદ્યાર્થી મળ્યા.</span><br>" + stuEsc(summary) + warn;
+      pendingImportStudents = students;
+      document.getElementById('btnSaveImportedStudents').style.display = 'inline-block';
+    }
+    function saveImportedStudents() {
+      if (!pendingImportStudents || !pendingImportStudents.length) return;
+      if (!studentListAll) return alert("હાલની યાદી હજી લોડ થઈ નથી, થોડી વાર પછી ફરી પ્રયત્ન કરો.");
+      if (!confirm("⚠️ આખી વિદ્યાર્થી યાદી નવી યાદીથી બદલાઈ જશે (કુલ " + pendingImportStudents.length + " વિદ્યાર્થી).\nજૂની નામવાર હાજરી ભૂંસાશે નહીં.\nઆગળ વધવું છે?")) return;
+      var byGradeRoll = {}, byGradeName = {};
+      studentListAll.forEach(function(s) {
+        if (s.roll) byGradeRoll[s.grade + "|" + s.roll] = s.id;
+        byGradeName[s.grade + "|" + String(s.name).trim()] = s.id;
+      });
+      var list = pendingImportStudents.map(function(s, i) {
+        var copy = {};
+        for (var k in s) copy[k] = s[k];
+        copy.id = byGradeName[s.grade + "|" + s.name] || (s.roll && byGradeRoll[s.grade + "|" + s.roll]) || ("ST" + Date.now() + "_" + i);
+        return copy;
+      });
+      pendingImportStudents = null;
+      document.getElementById('btnSaveImportedStudents').style.display = 'none';
+      saveStudentListToServer(list, "✅ વિદ્યાર્થી યાદી સેવ થઈ ગઈ છે! હવે ધોરણ પસંદ કરતા નામવાર હાજરી આવશે.");
+    }
+
+
+    // ---------- પરિણામ પત્રક (Firebase) માંથી સીધી વિદ્યાર્થી યાદી ----------
+    var RESULT_SHEET_DB = "https://result-sheet-51e4a-default-rtdb.asia-southeast1.firebasedatabase.app";
+    var rsSchoolList = [];
+    function rsFetchJson(path) {
+      return fetch(RESULT_SHEET_DB + "/" + path + ".json").then(function(r) {
+        if (!r.ok) throw new Error("સર્વરે જવાબ આપ્યો નથી (" + r.status + ")");
+        return r.json();
+      });
+    }
+    function rsAcadYear() {
+      var d = new Date();
+      var start = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
+      if (start < 2026) start = 2026;
+      return start + "-" + String(start + 1).slice(-2);
+    }
+    function rsClassesPath(schoolId, year) {
+      if (year === "2026-27") {
+        return schoolId === "home" ? "resultSheet/classes" : "resultSheet/schools/" + schoolId + "/classes";
+      }
+      return schoolId === "home"
+        ? "resultSheet/years/" + year + "/classes"
+        : "resultSheet/schools/" + schoolId + "/years/" + year + "/classes";
+    }
+    function fetchStudentsFromResultSheet() {
+      var area = document.getElementById('resultSheetImportArea');
+      var preview = document.getElementById('studentImportPreview');
+      area.innerHTML = "<span style='font-weight:700; color:#7e22ce;'>⏳ પરિણામ પત્રકમાં તમારી શાળા શોધું છું...</span>";
+      rsFetchJson("resultSheet/schoolRegistry").then(function(reg) {
+        var items = [];
+        if (Array.isArray(reg)) items = reg;
+        else if (reg && reg.items) {
+          items = Array.isArray(reg.items) ? reg.items : Object.keys(reg.items).map(function(k) { return reg.items[k]; });
+        }
+        rsSchoolList = items.filter(function(s) { return s && s.id; });
+        var match = null;
+        rsSchoolList.forEach(function(s) {
+          if (String(s.dise || "") === String(activeDiseCode)) match = s;
+        });
+        if (match) { loadResultSheetSchool(match); return; }
+        if (!rsSchoolList.length) {
+          area.innerHTML = "<span style='font-weight:700; color:#dc2626;'>પરિણામ પત્રકમાં શાળાઓની યાદી મળી નથી.</span>";
+          return;
+        }
+        var opts = rsSchoolList.map(function(s, i) {
+          return "<option value='" + i + "'>" + stuEsc(s.name || s.id) + (s.dise ? " (DISE: " + stuEsc(s.dise) + ")" : "") + "</option>";
+        }).join("");
+        area.innerHTML = "<div style='font-size:13px; font-weight:700; color:#b45309; margin-bottom:6px;'>તમારો DISE કોડ (" + stuEsc(activeDiseCode) + ") પરિણામ પત્રકમાં મળ્યો નથી. તમારી શાળા પસંદ કરો:</div>" +
+          "<select id='rsSchoolSelect' style='width:auto; padding:9px; font-size:14px; max-width:100%;'>" + opts + "</select> " +
+          "<button type='button' onclick='loadSelectedResultSheetSchool()' style='width:auto; margin:6px 0 0 0; padding:9px 14px; font-size:13.5px; background:#9333ea; box-shadow:none;'>આ શાળાની યાદી લાવો</button>";
+      }).catch(function(err) {
+        area.innerHTML = "<span style='font-weight:700; color:#dc2626;'>❌ પરિણામ પત્રક સાથે જોડાણ થયું નથી: " + stuEsc(err.message) + "</span>";
+      });
+    }
+    function loadSelectedResultSheetSchool() {
+      var sel = document.getElementById('rsSchoolSelect');
+      if (sel && rsSchoolList[Number(sel.value)]) loadResultSheetSchool(rsSchoolList[Number(sel.value)]);
+    }
+    function parseResultSheetClasses(classes) {
+      var secGuj = { A: "અ", B: "બ", C: "ક", D: "ડ", E: "ઇ" };
+      var rows = [["ધોરણ-વર્ગ", "વ.પ. નં", "વિદ્યાર્થીનું નામ", "કુમાર/કન્યા", "જાતિ", "જન્મ તારીખ", "વાલીનો મોબાઇલ"]];
+      var leftCount = 0;
+      var keys = Object.keys(classes || {}).sort(function(a, b) {
+        var pa = a.split("-"), pb = b.split("-");
+        var sa = Number(pa[0]) === 103 ? 0 : Number(pa[0]);
+        var sb = Number(pb[0]) === 103 ? 0 : Number(pb[0]);
+        return sa - sb || String(pa[1] || "").localeCompare(String(pb[1] || ""));
+      });
+      keys.forEach(function(key) {
+        var m = key.match(/^(\d+)-([A-E])$/);
+        if (!m) return;
+        var std = Number(m[1]);
+        var gradeLabel = (std === 103 ? "બાલવાટિકા" : String(std)) + " " + (secGuj[m[2]] || m[2]);
+        var snap = classes[key] || {};
+        var students = snap.students || [];
+        if (!Array.isArray(students)) {
+          students = Object.keys(students).sort(function(a, b) { return Number(a) - Number(b); })
+            .map(function(k) { return students[k]; });
+        }
+        var roll = 0;
+        students.forEach(function(st) {
+          if (!st || !String(st.name || "").trim()) return;
+          if (st.leftAfterSem1 || st.leftSchoolAfterStd8) { leftCount++; return; }
+          roll++;
+          rows.push([
+            gradeLabel,
+            String(roll),
+            String(st.name).trim(),
+            st.gender === "Female" ? "કન્યા" : (st.gender === "Male" ? "કુમાર" : ""),
+            st.socialCat || "",
+            st.dob || "",
+            st.parentMobile || ""
+          ]);
+        });
+      });
+      return { rows: rows, leftCount: leftCount };
+    }
+    function loadResultSheetSchool(school) {
+      var area = document.getElementById('resultSheetImportArea');
+      var year = rsAcadYear();
+      area.innerHTML = "<span style='font-weight:700; color:#7e22ce;'>⏳ " + stuEsc(school.name || "") + " ની વિદ્યાર્થી યાદી લાવું છું (" + year + ")...</span>";
+      rsFetchJson(rsClassesPath(school.id, year)).then(function(classes) {
+        if ((!classes || !Object.keys(classes).length) && year !== "2026-27") {
+          return rsFetchJson(rsClassesPath(school.id, "2026-27")).then(function(oldClasses) {
+            return { classes: oldClasses, yearUsed: "2026-27" };
+          });
+        }
+        return { classes: classes, yearUsed: year };
+      }).then(function(result) {
+        if (!result.classes || !Object.keys(result.classes).length) {
+          area.innerHTML = "<span style='font-weight:700; color:#dc2626;'>આ શાળાના વર્ગોનો ડેટા પરિણામ પત્રકમાં મળ્યો નથી.</span>";
+          return;
+        }
+        var parsed = parseResultSheetClasses(result.classes);
+        area.innerHTML = "<span style='font-weight:700; color:#15803d;'>✅ " + stuEsc(school.name || "") + " (" + result.yearUsed + ") માંથી યાદી આવી ગઈ છે. નીચે ચકાસીને સેવ કરો.</span>" +
+          (parsed.leftCount ? "<br><span style='font-size:12.5px; font-weight:700; color:#475569;'>શાળા છોડી ગયેલા " + parsed.leftCount + " વિદ્યાર્થી યાદીમાં લીધા નથી.</span>" : "");
+        previewStudentImport(parsed.rows);
+        document.getElementById('studentImportPreview').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }).catch(function(err) {
+        area.innerHTML = "<span style='font-weight:700; color:#dc2626;'>❌ યાદી લાવી શકાઈ નથી: " + stuEsc(err.message) + "</span>";
+      });
+    }
+
+    // ---------- વિદ્યાર્થીવાર માસિક હાજરી પત્રક ----------
+    function openStudentMonthModal() {
+      var grades = currentSchoolGradesOnly || [];
+      document.getElementById('stuMonthGrade').innerHTML = grades.map(function(g) {
+        return "<option value='" + stuEsc(g) + "'>" + stuEsc(g) + "</option>";
+      }).join("");
+      var currentGrade = document.getElementById('grade').value;
+      if (grades.indexOf(currentGrade) > -1) document.getElementById('stuMonthGrade').value = currentGrade;
+      var now = new Date();
+      document.getElementById('stuMonthInput').value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0');
+      document.getElementById('studentMonthMsg').innerHTML = "";
+      document.getElementById('studentMonthWrap').innerHTML = "";
+      document.getElementById('studentMonthModal').style.display = 'flex';
+    }
+    function closeStudentMonthModal() { document.getElementById('studentMonthModal').style.display = 'none'; }
+    function loadStudentMonth() {
+      var grade = document.getElementById('stuMonthGrade').value;
+      var month = document.getElementById('stuMonthInput').value;
+      if (!grade || !month) return alert("વર્ગ અને મહિનો પસંદ કરો.");
+      var wrap = document.getElementById('studentMonthWrap');
+      wrap.innerHTML = "<p style='font-weight:700;'>⏳ પત્રક બની રહ્યું છે...</p>";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            lastStudentMonth = { grade: grade, month: month, data: res };
+            wrap.innerHTML = buildStudentMonthTable(grade, month, res);
+            if (!res.students.length) document.getElementById('studentMonthMsg').innerHTML = "<span style='color:#b45309;'>આ વર્ગની વિદ્યાર્થી યાદી નથી.</span>";
+            else document.getElementById('studentMonthMsg').innerHTML = "";
+          } else {
+            wrap.innerHTML = "";
+            document.getElementById('studentMonthMsg').innerHTML = "<span style='color:#dc2626;'>" + stuEsc(res ? res.message : "પત્રક બની શક્યું નથી.") + "</span>";
+          }
+        })
+        .withFailureHandler(function(err) {
+          wrap.innerHTML = "";
+          document.getElementById('studentMonthMsg').innerHTML = "<span style='color:#dc2626;'>સર્વર એરર: " + stuEsc(err.message) + "</span>";
+        })
+        .getStudentMonthData(activeDiseCode, month, grade);
+    }
+    function stuMonthSymbol(status) {
+      if (status === "A") return "<span class='abs'>✗</span>";
+      if (status === "RA") return "<span class='rec'>◐</span>";
+      if (status === "RL") return "<span style='color:#7c3aed; font-weight:900;'>મો</span>";
+      return "✓";
+    }
+    function buildStudentMonthTable(grade, month, data) {
+      var parts = month.split("-");
+      var year = parseInt(parts[0], 10), mon = parseInt(parts[1], 10);
+      var daysInMonth = new Date(year, mon, 0).getDate();
+      var students = stuSort(data.students || []);
+      var filledCount = Object.keys(data.filledDays || {}).length;
+      var html = "<table class='stu-month-table'><tr><th>નં</th><th style='text-align:left;'>વિદ્યાર્થીનું નામ</th><th>કુ/ક</th><th>જાતિ</th>";
+      for (var d = 1; d <= daysInMonth; d++) {
+        var isSun = new Date(year, mon - 1, d).getDay() === 0;
+        html += "<th" + (isSun ? " class='sun'" : "") + ">" + d + "</th>";
+      }
+      html += "<th>હાજર</th><th>ગેર</th><th>%</th></tr>";
+      students.forEach(function(s, idx) {
+        var absentDays = 0;
+        var cells = "";
+        for (var d = 1; d <= daysInMonth; d++) {
+          var ymd = year + "-" + String(mon).padStart(2, '0') + "-" + String(d).padStart(2, '0');
+          var isSun = new Date(year, mon - 1, d).getDay() === 0;
+          if (data.filledDays && data.filledDays[ymd]) {
+            var status = (data.attendance[ymd] || {})[s.id] || "P";
+            if (status === "A") absentDays++;
+            cells += "<td" + (isSun ? " class='sun'" : "") + ">" + stuMonthSymbol(status) + "</td>";
+          } else {
+            cells += "<td class='sun'></td>";
+          }
+        }
+        var present = filledCount - absentDays;
+        var perc = filledCount > 0 ? Number((present / filledCount * 100).toFixed(1)) : 0;
+        html += "<tr><td>" + stuEsc(s.roll || (idx + 1)) + "</td><td class='nm'>" + stuEsc(s.name) + "</td><td>" + (s.gender === "કન્યા" ? "ક" : "કુ") + "</td><td>" + stuEsc(s.caste) + "</td>" + cells + "<td><b>" + present + "</b></td><td>" + absentDays + "</td><td><b>" + perc + "</b></td></tr>";
+      });
+      html += "</table>";
+      html += "<p style='font-size:12.5px; font-weight:700; color:#475569;'>આ મહિનામાં " + stuEsc(grade) + " ની હાજરી " + filledCount + " દિવસ ભરાઈ છે.</p>";
+      return html;
+    }
+    function printStudentMonth() {
+      if (!lastStudentMonth) return alert("પહેલા પત્રક બનાવો.");
+      var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
+      var parts = lastStudentMonth.month.split("-");
+      var monthNames = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"];
+      var title = school + " — " + lastStudentMonth.grade + " — વિદ્યાર્થીવાર હાજરી પત્રક — " + monthNames[parseInt(parts[1], 10) - 1] + " " + parts[0];
+      var w = window.open("", "_blank");
+      if (!w) return alert("પ્રિન્ટ વિન્ડો ખુલી શકી નથી.");
+      w.document.write("<html><head><meta charset='utf-8'><title>" + stuEsc(title) + "</title><style>" +
+        "@page { size: A4 landscape; margin: 8mm; } body { font-family: 'Hind Vadodara', sans-serif; } h3 { text-align:center; margin:0 0 8px 0; font-size:16px; }" +
+        ".stu-month-table { border-collapse:collapse; font-size:10.5px; width:100%; } .stu-month-table th, .stu-month-table td { border:1px solid #94a3b8; padding:2px 3px; text-align:center; }" +
+        ".stu-month-table th { background:#e0e7ff; } .stu-month-table td.nm { text-align:left; font-weight:700; } .sun { background:#f1f5f9; color:#94a3b8; } .abs { color:#dc2626; font-weight:900; } .rec { color:#d97706; font-weight:900; }" +
+        "</style></head><body><h3>" + stuEsc(title) + "</h3>" +
+        buildStudentMonthTable(lastStudentMonth.grade, lastStudentMonth.month, lastStudentMonth.data) +
+        "<p style='font-size:11px;'>✓ હાજર &nbsp; ✗ ગેરહાજર &nbsp; ◐ રિસેસ બાદ ગેરહાજર &nbsp; મો = રિસેસ બાદ મોડા</p>" +
+        "</body></html>");
+      w.document.close();
+      w.focus();
+      setTimeout(function() { w.print(); }, 400);
+    }
+    function downloadStudentMonthExcel() {
+      if (!lastStudentMonth) return alert("પહેલા પત્રક બનાવો.");
+      var grade = lastStudentMonth.grade, month = lastStudentMonth.month, data = lastStudentMonth.data;
+      var parts = month.split("-");
+      var year = parseInt(parts[0], 10), mon = parseInt(parts[1], 10);
+      var daysInMonth = new Date(year, mon, 0).getDate();
+      var filledCount = Object.keys(data.filledDays || {}).length;
+      function csvCell(v) { return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"'; }
+      var lines = [];
+      var head = ["વ.પ. નં", "વિદ્યાર્થીનું નામ", "કુમાર/કન્યા", "જાતિ", "જન્મ તારીખ"];
+      for (var d = 1; d <= daysInMonth; d++) head.push(d);
+      head.push("કુલ હાજર", "ગેરહાજર", "ટકાવારી");
+      lines.push(head.map(csvCell).join(","));
+      stuSort(data.students || []).forEach(function(s) {
+        var row = [s.roll, s.name, s.gender, s.caste, s.dob];
+        var absentDays = 0;
+        for (var d = 1; d <= daysInMonth; d++) {
+          var ymd = year + "-" + String(mon).padStart(2, '0') + "-" + String(d).padStart(2, '0');
+          if (data.filledDays && data.filledDays[ymd]) {
+            var status = (data.attendance[ymd] || {})[s.id] || "P";
+            if (status === "A") { absentDays++; row.push("✗"); }
+            else if (status === "RA") row.push("◐");
+            else if (status === "RL") row.push("મો");
+            else row.push("✓");
+          } else row.push("");
+        }
+        var present = filledCount - absentDays;
+        row.push(present, absentDays, filledCount > 0 ? Number((present / filledCount * 100).toFixed(1)) : 0);
+        lines.push(row.map(csvCell).join(","));
+      });
+      var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "હાજરી_પત્રક_" + grade.replace(/\s+/g, "_") + "_" + month + ".csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+
     function applySchoolDataToUI(response) {
       if (!response || response.error) return;
       document.getElementById('appSchoolTitle').innerText = response.schoolName || "પ્રાથમિક શાળા";
@@ -2111,7 +2971,9 @@
         document.getElementById('tabBtnSuper').style.display = 'none';
       }
 
-      renderChart(); 
+      renderChart();
+      var selGrade = document.getElementById('grade').value;
+      if (selGrade) renderStudentAttendance(selGrade);
     }
 
     function loadSchoolAttendanceData(diseToLoad) {
@@ -2785,7 +3647,7 @@
 
     function fetchRegisterData() {
       var grade = document.getElementById('grade').value;
-      if (grade === "") { document.getElementById('attendanceForm').reset(); calculateTotals(); setInputsReadonly(false, ""); return; }
+      if (grade === "") { document.getElementById('attendanceForm').reset(); calculateTotals(); setInputsReadonly(false, ""); renderStudentAttendance(""); return; }
       setInputsReadonly(grade.indexOf("કુલ") > -1, grade); 
       var sourceData = (viewMode === "HISTORY") ? historyGradeData : globalGradeData;
       var data = sourceData[grade] || {regBoys:"", regGirls:"", preBoys:"", preGirls:"", snack:"", mdmBoys:"", mdmGirls:""};
@@ -2794,6 +3656,7 @@
       document.getElementById('snack').value = data.snack; document.getElementById('mdmBoys').value = data.mdmBoys; document.getElementById('mdmGirls').value = data.mdmGirls;
       isDataAlreadyFilled = (data.preBoys !== "" || data.preGirls !== "");
       calculateTotals();
+      renderStudentAttendance(grade);
     }
 
     function calculateTotals() {
@@ -2823,12 +3686,14 @@
         regBoys: document.getElementById('regBoys').value, regGirls: document.getElementById('regGirls').value,
         preBoys: document.getElementById('preBoys').value, preGirls: document.getElementById('preGirls').value,
         snack: document.getElementById('snack').value, mdmBoys: document.getElementById('mdmBoys').value, mdmGirls: document.getElementById('mdmGirls').value,
+        studentAbsent: collectStudentAbsent(document.getElementById('grade').value),
         sign: signData 
       };
 
       globalGradeData[formData.grade] = formData;
       document.getElementById("message").innerText = "⚡ માહિતી સેવ થઈ ગઈ!";
       document.getElementById("attendanceForm").reset();
+      renderStudentAttendance("");
       if (signaturePad) signaturePad.clear(); 
       document.getElementById('openSigBtn').innerText = '✍ અહી ક્લિક કરી સહી કરો';
       document.getElementById('openSigBtn').classList.remove('done');
