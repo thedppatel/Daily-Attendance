@@ -2657,19 +2657,25 @@
         var ymd=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
         var dt=new Date(y,m,d), st=(window.currentDayStatus||{})[ymd];
         var pct=currentHeatmapData?currentHeatmapData[ymd]:undefined;
-        var bg="#f8fafc", label="";
-        if(dt.getDay()===0){bg="#e2e8f0";label="રવિવાર";}
-        if(st==="FILLED"){bg="#dcfce7";label=(pct!==undefined?pct+"%":"ભરેલ");}
-        else if(st==="PARTIAL"){bg="#fef9c3";label="અધૂરી";}
-        else if(st==="BLANK"||st==="HOLIDAY"){bg="#e0e7ff";label="રજા";}
-        else if(dt<today && dt.getDay()!==0){bg="#e0e7ff";label="રજા";}
+        var bg="#f8fafc", fg="#0f172a", label="";
+        if(dt.getDay()===0){bg="#cfd6de";fg="#334155";label="રવિવાર";}
+        if(st==="FILLED"){bg="#7ed957";fg="#14532d";label=(pct!==undefined?pct+"%":"ભરેલ");}
+        else if(st==="PARTIAL"){bg="#fde047";fg="#713f12";label="અધૂરી";}
+        else if(st==="BLANK"||st==="HOLIDAY"){bg="#c084fc";fg="#581c87";label="રજા";}
+        else if(dt<today && dt.getDay()!==0){bg="#c084fc";fg="#581c87";label="રજા";}
         else if(dt.getTime()===today.getTime() && dt.getDay()!==0){label="બાકી";}
-        if(dt.getTime()===today.getTime()) bg="#dbeafe";
-        h+="<td style='background:"+bg+";height:52px;vertical-align:top;'><b class='roboto-num'>"+d+"</b><div style='font-size:10px;'>"+label+"</div></td>";
+        if(dt.getTime()===today.getTime()){bg="#60a5fa";fg="#1e3a8a";}
+        h+="<td style='background:"+bg+";color:"+fg+";height:52px;vertical-align:top;'><b class='roboto-num'>"+d+"</b><div style='font-size:10px;'>"+label+"</div></td>";
         col++; if(col%7===0 && d<total) h+="</tr><tr>";
       }
       while(col%7!==0){h+="<td></td>";col++;}
-      h+="</tr></table><div style='font-size:11px;margin-top:6px;'>🟩 ભરેલ &nbsp; 🟨 અધૂરી &nbsp; 🟪 રજા &nbsp; ⬜ રવિવાર &nbsp; 🟦 આજ</div></div>";
+      h+="</tr></table><div style='font-size:11.5px;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;'>"
+        +"<span><span style='display:inline-block;width:13px;height:13px;background:#7ed957;border:1px solid #94a3b8;border-radius:3px;vertical-align:-2px;'></span> ભરેલ</span>"
+        +"<span><span style='display:inline-block;width:13px;height:13px;background:#fde047;border:1px solid #94a3b8;border-radius:3px;vertical-align:-2px;'></span> અધૂરી</span>"
+        +"<span><span style='display:inline-block;width:13px;height:13px;background:#c084fc;border:1px solid #94a3b8;border-radius:3px;vertical-align:-2px;'></span> રજા</span>"
+        +"<span><span style='display:inline-block;width:13px;height:13px;background:#cfd6de;border:1px solid #94a3b8;border-radius:3px;vertical-align:-2px;'></span> રવિવાર</span>"
+        +"<span><span style='display:inline-block;width:13px;height:13px;background:#60a5fa;border:1px solid #94a3b8;border-radius:3px;vertical-align:-2px;'></span> આજ</span>"
+        +"</div></div>";
       return h;
     }
     function renderAverageTable(data, monthVal) {
