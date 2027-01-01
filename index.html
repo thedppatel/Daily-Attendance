@@ -389,11 +389,16 @@
     .stu-month-table td.today { background:#fefce8; }
     .stu-month-table tr.alt td.today { background:#fef9c3; }
     /* જાહેર રજા: બ્લેક-એન્ડ-વ્હાઈટ પ્રિન્ટમાં શાહી ન બગડે એવો આછો રાખોડી રંગ */
-    .stu-month-table th.hol { background:#eef2f6; color:#334155; vertical-align:top; }
+    .stu-month-table th.hol { background:#eef2f6; color:#334155; }
     .stu-month-table th.hol .dow { color:#64748b; }
     .stu-month-table td.hol { background:#f7f9fb; }
     .stu-month-table tr.alt td.hol { background:#eef2f6; }
-    .stu-month-table th .hol-name { display:inline-block; writing-mode:vertical-rl; transform:rotate(180deg); font-size:9.5px; font-weight:800; color:#475569; letter-spacing:.4px; white-space:nowrap; margin-top:3px; }
+    /* રજા / રવિવારનું નામ હેડરમાં નહીં, વિદ્યાર્થીઓની હરોળો વાળા ભાગમાં કોલમની વચ્ચે ઊભું */
+    .stu-month-table td.day-name-cell { vertical-align:middle; text-align:center; }
+    .stu-month-table td.hol.day-name-cell { background:#f2f5f8; }
+    .stu-month-table td.sun.day-name-cell { background:#fff1f2; }
+    .stu-month-table .day-name { display:inline-block; writing-mode:vertical-rl; transform:rotate(180deg); font-size:10.5px; font-weight:800; color:#475569; letter-spacing:.6px; white-space:nowrap; }
+    .stu-month-table td.sun .day-name { color:#9f1239; }
     .stu-mode-btn { width:auto !important; flex:1; margin:0 !important; padding:9px 10px !important; font-size:13.5px !important; font-weight:800; border-radius:12px !important; background:#f8fafc; color:#475569; box-shadow:none !important; border:2px solid #cbd5e1; }
     .stu-mode-btn.on-numbers { background:#e0f2fe; color:#075985; border-color:#0284c7; }
     .stu-mode-btn.on-name { background:#ccfbf1; color:#115e59; border-color:#0d9488; }
@@ -632,7 +637,7 @@
         <button type="button" id="stuMonthLangGuBtn" class="stu-lang-btn" onclick="setStudentMonthLang('gu')">ગુજરાતી નામ</button>
         <button type="button" id="stuMonthLangEnBtn" class="stu-lang-btn" onclick="setStudentMonthLang('en')">English Name</button>
       </div>
-      <div style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:8px;">✓ હાજર &nbsp; <span style="color:#dc2626;">✗ ગેરહાજર</span> &nbsp; <span style="color:#d97706;">◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span style="color:#7c3aed;">મો = રિસેસ બાદ મોડા</span> &nbsp; ખાલી = આ વર્ગની નામવાર હાજરી ભરાઈ નથી &nbsp; <span style="background:#eef2f6; padding:1px 6px; border-radius:6px;">આછો રાખોડી ખાનો = રજા (નામ ઊભું લખેલું)</span> &nbsp; <span style="background:#fef9c3; padding:1px 6px; border-radius:6px;">પીળો ખાનો = આજની તારીખ</span></div>
+      <div style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:8px;">✓ હાજર &nbsp; <span style="color:#dc2626;">✗ ગેરહાજર</span> &nbsp; <span style="color:#d97706;">◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span style="color:#7c3aed;">મો = રિસેસ બાદ મોડા</span> &nbsp; ખાલી = આ વર્ગની નામવાર હાજરી ભરાઈ નથી &nbsp; <span style="background:#eef2f6; padding:1px 6px; border-radius:6px;">આછો રાખોડી ખાનો = રજા (નામ કોલમમાં ઊભું)</span> &nbsp; <span style="background:#ffe4e6; padding:1px 6px; border-radius:6px;">ગુલાબી ખાનો = રવિવાર (નામ કોલમમાં ઊભું)</span> &nbsp; <span style="background:#fef9c3; padding:1px 6px; border-radius:6px;">પીળો ખાનો = આજની તારીખ</span></div>
       <div id="studentMonthWrap" style="overflow:auto; max-height:55vh;"></div>
       <div id="studentMonthMsg" style="text-align:center; font-weight:700; margin-top:8px; font-size:13px;"></div>
     </div>
@@ -4327,7 +4332,7 @@
       html += "</div>";
       return html;
     }
-    function buildStudentMonthTable(grade, month, data) {
+    function buildStudentMonthTable(grade, month, data, forPrint) {
       var st = stuMonthStats(grade, month, data);
       var lang = (data && data.lang) || stuLangForGrade(grade);
       var nowD = new Date();
@@ -4337,45 +4342,92 @@
         if (new Date(st.year, st.mon - 1, d).getDay() === 0) return "sun";
         return "";
       }
-      var html = buildStudentMonthSummary(grade, st, lang)
-        + "<table class='stu-month-table'><thead><tr><th>વ.પ.</th><th>વયપત્રક નં</th><th style='text-align:left;'>" + (lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ") + "</th><th>કુ/ક</th><th>કેટેગરી</th><th>જન્મ તારીખ</th><th>શાળા દાખલ તારીખ</th><th>શાળા છોડ્યા તારીખ</th>";
-      for (var d = 1; d <= st.daysInMonth; d++) {
-        var dCls = stuDayCls(d);
-        var holName = st.holidayByDay ? st.holidayByDay[d] : "";
-        html += "<th" + (dCls ? " class='" + dCls + "'" : "") + ">" + d + "<span class='dow'>" + stuDowShort(st.year, st.mon, d) + "</span>"
-          + (holName ? "<span class='hol-name'>" + stuEsc(holName) + "</span>" : "") + "</th>";
+      // રજા / રવિવારનું નામ હેડરમાં નહીં; વિદ્યાર્થીઓની હરોળો વાળા ભાગમાં કોલમની વચ્ચે ઊભું.
+      // પ્રિન્ટમાં પાના પ્રમાણે ભાગ પાડીએ છીએ, જેથી દરેક પાને નામ કોલમની વચ્ચે આવે.
+      function stuDayBodyName(d) {
+        if (st.holidayByDay && st.holidayByDay[d]) return st.holidayByDay[d];
+        if (new Date(st.year, st.mon - 1, d).getDay() === 0) return "રવિવાર";
+        return "";
       }
-      html += "<th>કુલ દિવસ</th><th>હાજર</th><th>ગેર</th><th>રિસેસ ગેર</th><th>મોડા</th><th>સરેરાશ હાજરી %</th></tr></thead><tbody>";
-      st.students.forEach(function(x, idx) {
-        var s = x.s;
-        var cells = "";
-        for (var d = 1; d <= st.daysInMonth; d++) {
-          var cCls = stuDayCls(d);
-          var mark = x.marks[d - 1];
-          cells += "<td" + (cCls ? " class='" + cCls + "'" : "") + ">" + (mark ? stuMonthSymbol(mark) : "") + "</td>";
+      var chunks = [];
+      if (!st.students.length) {
+        chunks.push({ start: 0, end: 0 });
+      } else if (forPrint) {
+        var pos = 0, firstChunk = true;
+        while (pos < st.students.length) {
+          var size = firstChunk ? 14 : 23;
+          firstChunk = false;
+          chunks.push({ start: pos, end: Math.min(pos + size, st.students.length) });
+          pos += size;
         }
-        var father = stuMonthFatherName(s, lang);
-        var mother = stuMonthMotherName(s, lang);
-        var parents = [
-          father ? (lang === "en" ? "Father: " : "પિતા: ") + father : "",
-          mother ? (lang === "en" ? "Mother: " : "માતા: ") + mother : ""].filter(Boolean).join(" • ");
-        html += "<tr" + (idx % 2 === 1 ? " class='alt'" : "") + (s.left ? " style='opacity:.65;'" : "") + ">"
-          + "<td>" + stuEsc(s.left ? "-" : (s.roll || (idx + 1))) + "</td>"
-          + "<td>" + stuEsc(s.grNo || "") + "</td>"
-          + "<td class='nm'>" + stuEsc(stuMonthStudentName(s, lang) || "—") + (s.left ? "<span class='stu-left-badge'>છોડી ગયા" + (s.leftDate ? " " + stuEsc(s.leftDate) : "") + "</span>" : "") + (parents ? "<span class='sub'>" + stuEsc(parents) + "</span>" : "") + "</td>"
-          + "<td>" + (s.gender === "કન્યા" ? "ક" : "કુ") + "</td>"
-          + "<td>" + stuEsc(stuCategoryNorm(s.caste)) + "</td>"
-          + "<td>" + stuEsc(s.dob || "") + "</td>"
-          + "<td>" + stuEsc(s.admissionDate || "") + "</td>"
-          + "<td>" + stuEsc(s.leftDate || "") + "</td>"
-          + cells
-          + "<td>" + st.filledCount + "</td><td><b>" + x.present + "</b></td><td>" + x.absent + "</td>"
-          + "<td>" + x.recessAbsent + "</td><td>" + x.late + "</td><td><b>" + x.perc + "</b></td></tr>";
+      } else {
+        chunks.push({ start: 0, end: st.students.length });
+      }
+      var colgroup = "";
+      if (forPrint) {
+        var dayW = (47 / st.daysInMonth).toFixed(3);
+        colgroup = "<colgroup>"
+          + [2, 2.6, 13, 1.6, 3.2, 4.2, 4.2, 4.2].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("");
+        for (var cd = 1; cd <= st.daysInMonth; cd++) colgroup += "<col style='width:" + dayW + "%'>";
+        colgroup += [3, 3, 2.4, 3.2, 2.6, 3.8].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("")
+          + "</colgroup>";
+      }
+      var html = buildStudentMonthSummary(grade, st, lang);
+      chunks.forEach(function(chunk, chunkIdx) {
+        var chunkSize = chunk.end - chunk.start;
+        html += "<table class='stu-month-table" + (forPrint && chunkIdx < chunks.length - 1 ? " print-chunk" : "") + "'>"
+          + colgroup
+          + "<thead><tr><th>વ.પ.</th><th>વયપત્રક નં</th><th style='text-align:left;'>"
+          + (lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ")
+          + "</th><th>કુ/ક</th><th>કેટેગરી</th><th>જન્મ તારીખ</th><th>શાળા દાખલ તારીખ</th><th>શાળા છોડ્યા તારીખ</th>";
+        for (var d = 1; d <= st.daysInMonth; d++) {
+          var dCls = stuDayCls(d);
+          html += "<th" + (dCls ? " class='" + dCls + "'" : "") + ">" + d
+            + "<span class='dow'>" + stuDowShort(st.year, st.mon, d) + "</span></th>";
+        }
+        html += "<th>કુલ દિવસ</th><th>હાજર</th><th>ગેર</th><th>રિસેસ ગેર</th><th>મોડા</th><th>સરેરાશ હાજરી %</th></tr></thead><tbody>";
+        for (var idx = chunk.start; idx < chunk.end; idx++) {
+          var x = st.students[idx];
+          var s = x.s;
+          var localIdx = idx - chunk.start;
+          var cells = "";
+          for (var dd = 1; dd <= st.daysInMonth; dd++) {
+            var bodyName = stuDayBodyName(dd);
+            if (bodyName) {
+              if (localIdx === 0) {
+                cells += "<td class='" + stuDayCls(dd) + " day-name-cell' rowspan='" + chunkSize + "'>"
+                  + "<span class='day-name'>" + stuEsc(bodyName) + "</span></td>";
+              }
+              continue;
+            }
+            var cCls = stuDayCls(dd);
+            var mark = x.marks[dd - 1];
+            cells += "<td" + (cCls ? " class='" + cCls + "'" : "") + ">" + (mark ? stuMonthSymbol(mark) : "") + "</td>";
+          }
+          var father = stuMonthFatherName(s, lang);
+          var mother = stuMonthMotherName(s, lang);
+          var parents = [
+            father ? (lang === "en" ? "Father: " : "પિતા: ") + father : "",
+            mother ? (lang === "en" ? "Mother: " : "માતા: ") + mother : ""].filter(Boolean).join(" • ");
+          html += "<tr" + (idx % 2 === 1 ? " class='alt'" : "") + (s.left ? " style='opacity:.65;'" : "") + ">"
+            + "<td>" + stuEsc(s.left ? "-" : (s.roll || (idx + 1))) + "</td>"
+            + "<td>" + stuEsc(s.grNo || "") + "</td>"
+            + "<td class='nm'>" + stuEsc(stuMonthStudentName(s, lang) || "—") + (s.left ? "<span class='stu-left-badge'>છોડી ગયા" + (s.leftDate ? " " + stuEsc(s.leftDate) : "") + "</span>" : "") + (parents ? "<span class='sub'>" + stuEsc(parents) + "</span>" : "") + "</td>"
+            + "<td>" + (s.gender === "કન્યા" ? "ક" : "કુ") + "</td>"
+            + "<td>" + stuEsc(stuCategoryNorm(s.caste)) + "</td>"
+            + "<td>" + stuEsc(s.dob || "") + "</td>"
+            + "<td>" + stuEsc(s.admissionDate || "") + "</td>"
+            + "<td>" + stuEsc(s.leftDate || "") + "</td>"
+            + cells
+            + "<td>" + st.filledCount + "</td><td><b>" + x.present + "</b></td><td>" + x.absent + "</td>"
+            + "<td>" + x.recessAbsent + "</td><td>" + x.late + "</td><td><b>" + x.perc + "</b></td></tr>";
+        }
+        html += "</tbody></table>";
       });
-      html += "</tbody></table>";
-      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: આછા રાખોડી ખાના રજાના છે, રજાનું નામ મથાળામાં ઊભું લખેલું છે. ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
+      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: આછા રાખોડી ખાના રજાના અને ગુલાબી ખાના રવિવારના છે, નામ કોલમમાં ઊભું લખેલું છે. ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
       return html;
     }
+
     // નામવાર હાજરી સેવ કરતા જ લાઇવ પત્રકમાં આજનો દિવસ તરત દેખાય
     function stuMonthLiveUpdate(grade, absentObj) {
       if (!lastStudentMonth || lastStudentMonth.grade !== grade || !absentObj) return;
@@ -4426,11 +4478,17 @@
         + ".stu-month-table tr.alt td.sun { background:#ffe4e6; }"
         + ".stu-month-table td.today { background:#fefce8; }"
         + ".stu-month-table tr.alt td.today { background:#fef9c3; }"
-        + ".stu-month-table th.hol { background:#eef2f6; color:#334155; vertical-align:top; }"
+        + ".stu-month-table { table-layout:fixed; }"
+        + ".stu-month-table.print-chunk { break-after:page; page-break-after:always; }"
+        + ".stu-month-table th.hol { background:#eef2f6; color:#334155; }"
         + ".stu-month-table th.hol .dow { color:#64748b; }"
         + ".stu-month-table td.hol { background:#f7f9fb; }"
         + ".stu-month-table tr.alt td.hol { background:#eef2f6; }"
-        + ".stu-month-table th .hol-name { display:inline-block; writing-mode:vertical-rl; transform:rotate(180deg); font-size:8.5px; font-weight:800; color:#475569; letter-spacing:.4px; white-space:nowrap; margin-top:3px; }"
+        + ".stu-month-table td.day-name-cell { vertical-align:middle; text-align:center; }"
+        + ".stu-month-table td.hol.day-name-cell { background:#f2f5f8; }"
+        + ".stu-month-table td.sun.day-name-cell { background:#fff1f2; }"
+        + ".stu-month-table .day-name { display:inline-block; writing-mode:vertical-rl; transform:rotate(180deg); font-size:9.5px; font-weight:800; color:#475569; letter-spacing:.6px; white-space:nowrap; }"
+        + ".stu-month-table td.sun .day-name { color:#9f1239; }"
         + ".stu-left-badge { background:#fee2e2; color:#b91c1c; font-size:7.5px; font-weight:800; border-radius:8px; padding:0 5px; margin-left:4px; }"
         + ".abs { color:#dc2626; font-weight:900; } .rec { color:#d97706; font-weight:900; } .late { color:#7c3aed; font-weight:900; }"
         + ".stu-sum-wrap { position:static; width:100%; box-sizing:border-box; background:#f8fafc; border:1.5px solid #94a3b8; border-radius:10px; padding:7px 9px; margin:0 0 8px 0; color:#1e293b; }"
@@ -4459,8 +4517,8 @@
         + ".stu-sum-card, .stu-kpi { break-inside:avoid !important; page-break-inside:avoid !important; }"
         + ".sig { display:flex; justify-content:space-between; margin-top:22px; font-size:11px; font-weight:700; break-inside:avoid !important; page-break-inside:avoid !important; }"
         + "</style></head><body><h3>" + stuEsc(title) + "</h3>"
-        + buildStudentMonthTable(lastStudentMonth.grade, lastStudentMonth.month, lastStudentMonth.data)
-        + "<p style='font-size:10.5px; margin:6px 0 0 0;'>✓ હાજર &nbsp; <span class='abs'>✗ ગેરહાજર</span> &nbsp; <span class='rec'>◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span class='late'>મો = રિસેસ બાદ મોડા</span> &nbsp; સરેરાશ હાજરી % = હાજર દિવસ ÷ કુલ ભરાયેલા દિવસ × 100</p>"
+        + buildStudentMonthTable(lastStudentMonth.grade, lastStudentMonth.month, lastStudentMonth.data, true)
+        + "<p style='font-size:10.5px; margin:6px 0 0 0;'>✓ હાજર &nbsp; <span class='abs'>✗ ગેરહાજર</span> &nbsp; <span class='rec'>◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span class='late'>મો = રિસેસ બાદ મોડા</span> &nbsp; આછો રાખોડી ખાનો = રજા, ગુલાબી ખાનો = રવિવાર (નામ કોલમમાં ઊભું) &nbsp; સરેરાશ હાજરી % = હાજર દિવસ ÷ કુલ ભરાયેલા દિવસ × 100</p>"
         + "<div class='sig'><span>વર્ગ શિક્ષકની સહી: ____________________</span><span>આચાર્યશ્રીની સહી: ____________________</span></div>"
         + "</body></html>");
       w.document.close();
@@ -4490,7 +4548,7 @@
         lang === "en" ? "Father's English Name" : "પિતાનું ગુજરાતી નામ",
         lang === "en" ? "Mother's English Name" : "માતાનું ગુજરાતી નામ",
         "સ્થિતિ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"];
-      for (var d = 1; d <= st.daysInMonth; d++) head.push(d + "\n" + stuDowShort(st.year, st.mon, d) + (st.holidayByDay && st.holidayByDay[d] ? "\n" + st.holidayByDay[d] : ""));
+      for (var d = 1; d <= st.daysInMonth; d++) head.push(d + "\n" + stuDowShort(st.year, st.mon, d));
       head.push("કુલ દિવસ", "કુલ હાજર", "ગેરહાજર", "રિસેસ બાદ ગેર", "રિસેસ બાદ મોડા", "સરેરાશ હાજરી %");
       var totalCols = head.length;
       ws.mergeCells(1, 1, 1, totalCols);
@@ -4517,10 +4575,10 @@
         var isHolCol = isDayCol && st.holidayByDay && !!st.holidayByDay[dayNum];
         c.font = stuExcelFont(typeof h === "string", true, 10, isHolCol ? "FF334155" : (isSunCol && !isTodayCol ? "FF881337" : "FF1E3A5F"));
         c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isHolCol ? "FFEEF2F6" : (isTodayCol ? "FFFEF08A" : (isSunCol ? "FFFFE4E6" : "FFDBEAFE")) } };
-        c.alignment = isHolCol ? { horizontal: "center", vertical: "middle", wrapText: true, textRotation: 90 } : { horizontal: "center", vertical: "middle", wrapText: true };
+        c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
         c.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
       });
-      headRow.height = st.holidayCount ? 84 : 36;
+      headRow.height = 36;
       var widths = [7, 9, 30, 24, 24, 14, 10, 10, 12, 14, 14];
       for (var d2 = 1; d2 <= st.daysInMonth; d2++) widths.push(5.2);
       widths.push(9, 9, 9, 11, 11, 13);
@@ -4555,8 +4613,39 @@
         });
         row.height = 17;
       });
+      // રજા / રવિવારનું નામ હેડરમાં નહીં; વિદ્યાર્થીઓની હરોળોમાં કોલમની વચ્ચે ઊભું.
+      // 23-23 હરોળના ભાગમાં મર્જ કરી પાના તોડીએ છીએ, જેથી દરેક પાને નામ વચ્ચે આવે.
+      var excelChunks = [];
+      for (var cs = 0; cs < st.students.length; cs += 23) {
+        excelChunks.push({ start: cs, end: Math.min(cs + 23, st.students.length) });
+      }
+      for (var hd2 = 1; hd2 <= st.daysInMonth; hd2++) {
+        var dayBodyName = (st.holidayByDay && st.holidayByDay[hd2])
+          ? st.holidayByDay[hd2]
+          : (new Date(st.year, st.mon - 1, hd2).getDay() === 0 ? "રવિવાર" : "");
+        if (!dayBodyName || !excelChunks.length) continue;
+        var isHolDay = !!(st.holidayByDay && st.holidayByDay[hd2]);
+        var dayCol = 11 + hd2;
+        excelChunks.forEach(function(chunk) {
+          var r1 = 4 + chunk.start, r2 = 4 + chunk.end - 1;
+          for (var rr = r1; rr <= r2; rr++) {
+            var mc = ws.getCell(rr, dayCol);
+            mc.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isHolDay ? "FFF2F5F8" : "FFFFF1F2" } };
+            mc.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
+          }
+          if (r2 > r1) ws.mergeCells(r1, dayCol, r2, dayCol);
+          var topCell = ws.getCell(r1, dayCol);
+          topCell.value = dayBodyName;
+          topCell.font = stuExcelFont(true, true, 11, isHolDay ? "FF475569" : "FF9F1239");
+          topCell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, textRotation: 90 };
+        });
+      }
+      if (excelChunks.length > 1) {
+        ws.rowBreaks = excelChunks.slice(0, -1).map(function(chunk) {
+          return { id: 4 + chunk.end - 1, max: 16383, man: true };
+        });
+      }
       ws.views = [{ state: "frozen", xSplit: 3, ySplit: 3 }];
-      ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: totalCols } };
       ws.pageSetup = { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
       ws.pageMargins = { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 };
       ws.printTitlesRow = "1:3";
