@@ -4444,6 +4444,103 @@
         document.getElementById('studentMonthWrap').innerHTML = buildStudentMonthTable(grade, month, lastStudentMonth.data);
       }
     }
+
+    // પ્રિન્ટ પહેલા ખરેખર ઊંચાઈ માપીને પાના ભરીએ છીએ, જેથી નીચે ખાલી જગ્યા ન રહે
+    // અને રજા / રવિવારનું નામ દરેક પાને કોલમની વચ્ચે આવે.
+    function paginateStudentMonthPrint(w) {
+      try {
+        var doc = w.document;
+        var tables = Array.prototype.slice.call(doc.querySelectorAll('.stu-month-table'));
+        if (!tables.length) return;
+        var rows = [];
+        tables.forEach(function(tb) {
+          Array.prototype.slice.call(tb.querySelectorAll('tbody tr')).forEach(function(r) { rows.push(r); });
+        });
+        if (!rows.length) return;
+        var firstRow = rows[0];
+        var totalCols = firstRow.cells.length;
+        var namedCols = [];
+        for (var ci = 0; ci < firstRow.cells.length; ci++) {
+          var cell = firstRow.cells[ci];
+          if (cell.classList.contains('day-name-cell')) {
+            namedCols.push({
+              col: ci,
+              cls: cell.classList.contains('sun') ? 'sun' : 'hol',
+              name: cell.textContent.trim()
+            });
+          }
+        }
+        // દરેક હરોળમાં બધા ખાના પૂરા કરો (માપવા માટે), નામ પછી મૂકીશું
+        rows.forEach(function(row) {
+          namedCols.forEach(function(nc) {
+            var c = row.cells[nc.col];
+            if (c && c.classList.contains('day-name-cell')) {
+              c.className = nc.cls;
+              c.removeAttribute('rowspan');
+              c.innerHTML = '';
+            } else if (row.cells.length < totalCols) {
+              var td = doc.createElement('td');
+              td.className = nc.cls;
+              row.insertBefore(td, row.cells[nc.col] || null);
+            }
+          });
+        });
+        var titleEl = doc.querySelector('h3');
+        var summaryEl = doc.querySelector('.stu-sum-wrap');
+        var sigEl = doc.querySelector('.sig');
+        var footEl = sigEl ? sigEl.previousElementSibling : null;
+        var headerH = tables[0].querySelector('thead').offsetHeight;
+        var titleH = titleEl ? titleEl.offsetHeight + 4 : 0;
+        var summaryH = summaryEl ? summaryEl.offsetHeight + 6 : 0;
+        var reserveH = (footEl ? footEl.offsetHeight + 6 : 0) + (sigEl ? sigEl.offsetHeight + 14 : 0);
+        var heights = rows.map(function(r) { return r.offsetHeight; });
+        var pageH = (196 / 25.4) * 96 - 5;
+        var chunks = [];
+        var idx = 0, first = true;
+        while (idx < rows.length) {
+          var cap = pageH - headerH - (first ? titleH + summaryH : 0);
+          var remainingH = 0;
+          for (var ri = idx; ri < rows.length; ri++) remainingH += heights[ri];
+          var limit = remainingH <= cap - reserveH ? cap - reserveH : cap;
+          var take = 0, used = 0;
+          while (idx + take < rows.length && (take === 0 || used + heights[idx + take] <= limit)) {
+            used += heights[idx + take];
+            take++;
+          }
+          chunks.push({ start: idx, end: idx + take });
+          idx += take;
+          first = false;
+        }
+        var colgroup = tables[0].querySelector('colgroup');
+        var thead = tables[0].querySelector('thead');
+        var anchor = footEl || sigEl;
+        tables.forEach(function(tb) { tb.parentNode.removeChild(tb); });
+        chunks.forEach(function(chunk, chunkIdx) {
+          var table = doc.createElement('table');
+          table.className = 'stu-month-table' + (chunkIdx < chunks.length - 1 ? ' print-chunk' : '');
+          if (colgroup) table.appendChild(colgroup.cloneNode(true));
+          table.appendChild(thead.cloneNode(true));
+          var tbody = doc.createElement('tbody');
+          table.appendChild(tbody);
+          var chunkRows = rows.slice(chunk.start, chunk.end);
+          chunkRows.forEach(function(r) { tbody.appendChild(r); });
+          namedCols.forEach(function(nc) {
+            var top = chunkRows[0].cells[nc.col];
+            top.className = nc.cls + ' day-name-cell';
+            top.setAttribute('rowspan', String(chunkRows.length));
+            top.innerHTML = "<span class='day-name'></span>";
+            top.firstChild.textContent = nc.name;
+          });
+          for (var rj = 1; rj < chunkRows.length; rj++) {
+            for (var nj = namedCols.length - 1; nj >= 0; nj--) {
+              chunkRows[rj].deleteCell(namedCols[nj].col);
+            }
+          }
+          if (anchor) anchor.parentNode.insertBefore(table, anchor);
+          else doc.body.appendChild(table);
+        });
+      } catch (e) { /* માપવામાં ભૂલ થાય તો જૂની ગોઠવણથી પ્રિન્ટ થશે */ }
+    }
     function printStudentMonth() {
       if (!lastStudentMonth) return alert("લાઇવ પત્રક લોડ થઈ રહ્યું છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
       var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
@@ -4458,9 +4555,9 @@
         + "<style>"
         + "@page { size: A4 landscape; margin: 7mm; }"
         + "* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; font-family: 'Roboto', 'Hind Vadodara', sans-serif; }"
-        + "body { margin:0; } h3 { text-align:center; margin:0 0 6px 0; font-size:15px; }"
-        + ".stu-month-table { border-collapse:separate; border-spacing:0; border-top:1px solid #64748b; border-left:1px solid #64748b; font-size:9px; width:100%; white-space:nowrap; color:#1e293b; }"
-        + ".stu-month-table th, .stu-month-table td { border-right:1px solid #64748b; border-bottom:1px solid #64748b; padding:2px 2.5px; text-align:center; }"
+        + "body { margin:0; } @media screen { body { width:283mm; margin:0 auto; } } h3 { text-align:center; margin:0 0 4px 0; font-size:14px; }"
+        + ".stu-month-table { border-collapse:separate; border-spacing:0; border-top:1px solid #64748b; border-left:1px solid #64748b; font-size:9px; line-height:1.18; width:100%; white-space:nowrap; color:#1e293b; }"
+        + ".stu-month-table th, .stu-month-table td { border-right:1px solid #64748b; border-bottom:1px solid #64748b; padding:1.6px 2.5px; text-align:center; }"
         + ".stu-month-table thead { display:table-header-group; }"
         + ".stu-month-table tbody tr { break-inside:avoid !important; page-break-inside:avoid !important; }"
         + ".stu-month-table td { break-inside:avoid !important; page-break-inside:avoid !important; }"
@@ -4472,7 +4569,7 @@
         + ".stu-month-table th.today .dow { color:#854d0e; }"
         + ".stu-month-table td { background:#ffffff; }"
         + ".stu-month-table td.nm { text-align:left; font-weight:700; white-space:normal; min-width:105px; }"
-        + ".stu-month-table td.nm .sub { display:block; font-size:7.5px; font-weight:600; color:#475569; }"
+        + ".stu-month-table td.nm .sub { display:block; font-size:7px; line-height:1.12; font-weight:600; color:#475569; }"
         + ".stu-month-table tr.alt td { background:#eff6ff; }"
         + ".stu-month-table td.sun { background:#fff1f2; color:#1e293b; }"
         + ".stu-month-table tr.alt td.sun { background:#ffe4e6; }"
@@ -4491,31 +4588,31 @@
         + ".stu-month-table td.sun .day-name { color:#9f1239; }"
         + ".stu-left-badge { background:#fee2e2; color:#b91c1c; font-size:7.5px; font-weight:800; border-radius:8px; padding:0 5px; margin-left:4px; }"
         + ".abs { color:#dc2626; font-weight:900; } .rec { color:#d97706; font-weight:900; } .late { color:#7c3aed; font-weight:900; }"
-        + ".stu-sum-wrap { position:static; width:100%; box-sizing:border-box; background:#f8fafc; border:1.5px solid #94a3b8; border-radius:10px; padding:7px 9px; margin:0 0 8px 0; color:#1e293b; }"
-        + ".stu-sum-head { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; }"
+        + ".stu-sum-wrap { position:static; width:100%; box-sizing:border-box; background:#f8fafc; border:1.5px solid #94a3b8; border-radius:10px; padding:5px 8px; margin:0 0 6px 0; color:#1e293b; }"
+        + ".stu-sum-head { display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; }"
         + ".stu-sum-head .ttl { font-size:12px; font-weight:900; color:#1e3a5f; }"
         + ".stu-sum-head .note { font-size:8.5px; font-weight:700; color:#475569; }"
-        + ".stu-kpi-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:7px; }"
-        + ".stu-kpi { border:1.5px solid #bfdbfe; background:#eff6ff; border-radius:9px; padding:5px 8px; }"
+        + ".stu-kpi-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-bottom:5px; }"
+        + ".stu-kpi { border:1.5px solid #bfdbfe; background:#eff6ff; border-radius:9px; padding:4px 7px; }"
         + ".stu-kpi.teal { border-color:#99f6e4; background:#f0fdfa; } .stu-kpi.amber { border-color:#fde68a; background:#fffbeb; } .stu-kpi.rose { border-color:#fecdd3; background:#fff1f2; }"
-        + ".stu-kpi .v { font-size:15px; font-weight:900; line-height:1.1; } .stu-kpi .l { font-size:9px; font-weight:800; } .stu-kpi .s { font-size:8.5px; font-weight:700; color:#475569; }"
+        + ".stu-kpi .v { font-size:13px; font-weight:900; line-height:1.1; } .stu-kpi .l { font-size:8.5px; font-weight:800; } .stu-kpi .s { font-size:8px; font-weight:700; color:#475569; }"
         + ".stu-gender-bar { display:flex; height:6px; border-radius:99px; overflow:hidden; background:#fce7f3; margin-top:4px; } .stu-gender-bar i { display:block; height:100%; background:#60a5fa; }"
-        + ".stu-sum-grid { display:grid; grid-template-columns:1.18fr .82fr; gap:8px; }"
-        + ".stu-sum-card { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:9px; padding:6px 8px; }"
-        + ".stu-sum-title { font-size:10.5px; font-weight:900; color:#1e3a5f; margin:0 0 5px 0; }"
-        + ".stu-sum-table { border-collapse:collapse; width:100%; font-size:9.5px; white-space:nowrap; }"
-        + ".stu-sum-table th, .stu-sum-table td { border:1px solid #94a3b8; padding:2.5px 5px; text-align:center; }"
+        + ".stu-sum-grid { display:grid; grid-template-columns:1.18fr .82fr; gap:6px; }"
+        + ".stu-sum-card { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:9px; padding:5px 7px; }"
+        + ".stu-sum-title { font-size:10px; font-weight:900; color:#1e3a5f; margin:0 0 3px 0; }"
+        + ".stu-sum-table { border-collapse:collapse; width:100%; font-size:9px; white-space:nowrap; }"
+        + ".stu-sum-table th, .stu-sum-table td { border:1px solid #94a3b8; padding:1.8px 4px; text-align:center; }"
         + ".stu-sum-table th { background:#dbeafe; color:#1e3a5f; } .stu-sum-table td:first-child { text-align:left; font-weight:700; }"
         + ".stu-sum-table tr.alt td { background:#f8fafc; } .stu-sum-table tr.total td { background:#dbeafe; font-weight:900; color:#1e3a5f; }"
         + ".stu-sum-table td.zero, .stu-sum-table .zero { color:#94a3b8; }"
         + ".stu-bar { display:block; height:4px; background:#e2e8f0; border-radius:99px; margin-top:2px; overflow:hidden; } .stu-bar i { display:block; height:100%; background:#60a5fa; }"
-        + ".stu-insight-grid { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-top:7px; }"
-        + ".stu-insight { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:5px 7px; font-size:8.5px; font-weight:700; color:#475569; }"
-        + ".stu-insight b { display:block; font-size:10.5px; color:#17263b; }"
+        + ".stu-insight-grid { display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-top:5px; }"
+        + ".stu-insight { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:4px 6px; font-size:8px; font-weight:700; color:#475569; }"
+        + ".stu-insight b { display:block; font-size:10px; color:#17263b; }"
         + ".stu-insight.warn { border-color:#fecdd3; background:#fff1f2; } .stu-insight.good { border-color:#bbf7d0; background:#f0fdf4; }"
-        + ".stu-low-list { margin-top:6px; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:8px; padding:5px 8px; font-size:9.5px; font-weight:700; color:#881337; line-height:1.5; }"
+        + ".stu-low-list { margin-top:5px; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:8px; padding:4px 7px; font-size:9px; font-weight:700; color:#881337; line-height:1.35; }"
         + ".stu-sum-card, .stu-kpi { break-inside:avoid !important; page-break-inside:avoid !important; }"
-        + ".sig { display:flex; justify-content:space-between; margin-top:22px; font-size:11px; font-weight:700; break-inside:avoid !important; page-break-inside:avoid !important; }"
+        + ".sig { display:flex; justify-content:space-between; margin-top:14px; font-size:11px; font-weight:700; break-inside:avoid !important; page-break-inside:avoid !important; }"
         + "</style></head><body><h3>" + stuEsc(title) + "</h3>"
         + buildStudentMonthTable(lastStudentMonth.grade, lastStudentMonth.month, lastStudentMonth.data, true)
         + "<p style='font-size:10.5px; margin:6px 0 0 0;'>✓ હાજર &nbsp; <span class='abs'>✗ ગેરહાજર</span> &nbsp; <span class='rec'>◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span class='late'>મો = રિસેસ બાદ મોડા</span> &nbsp; આછો રાખોડી ખાનો = રજા, ગુલાબી ખાનો = રવિવાર (નામ કોલમમાં ઊભું) &nbsp; સરેરાશ હાજરી % = હાજર દિવસ ÷ કુલ ભરાયેલા દિવસ × 100</p>"
@@ -4524,7 +4621,13 @@
       w.document.close();
       w.focus();
       var printed = false;
-      function doPrint() { if (!printed) { printed = true; w.print(); } }
+      function doPrint() {
+        if (!printed) {
+          printed = true;
+          paginateStudentMonthPrint(w);
+          setTimeout(function() { w.print(); }, 60);
+        }
+      }
       if (w.document.fonts && w.document.fonts.ready) w.document.fonts.ready.then(function() { setTimeout(doPrint, 150); });
       setTimeout(doPrint, 1200);
     }
