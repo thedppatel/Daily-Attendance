@@ -427,6 +427,11 @@
     .stu-month-table .abs { color:#dc2626; font-weight:900; }
     .stu-month-table .rec { color:#d97706; font-weight:900; }
     .stu-month-table .late { color:#7c3aed; font-weight:900; }
+    @media print {
+      .stu-month-table thead { display:table-header-group; }
+      .stu-month-table tr { break-inside:avoid !important; page-break-inside:avoid !important; }
+      .stu-month-table td { break-inside:avoid !important; page-break-inside:avoid !important; }
+    }
     .stu-list-table tr.alt td { background:#eef2ff; }
     .stu-lang-btn { width:auto !important; margin:0 !important; padding:6px 12px !important; font-size:12.5px !important; border-radius:20px !important; background:#f1f5f9; color:#475569; box-shadow:none !important; border:1.5px solid #cbd5e1; }
     .stu-lang-btn.on { background:#0d9488; color:#fff; border-color:#0d9488; }
@@ -2605,6 +2610,10 @@
       if (!gu || !en || gu === en) return "";
       return lang === "en" ? gu : en;
     }
+    // 📅 માસિક પત્રકમાં ફક્ત પસંદ કરેલી ભાષાનું જ નામ (બીજી ભાષાનું નામ નીચે નહીં આવે)
+    function stuMonthStudentName(st, lang) { return lang === "en" ? stuNameEn(st) : stuNameGu(st); }
+    function stuMonthFatherName(st, lang) { return lang === "en" ? stuFatherEn(st) : stuFatherGu(st); }
+    function stuMonthMotherName(st, lang) { return lang === "en" ? stuMotherEn(st) : stuMotherGu(st); }
     function stuLangForGrade(grade) {
       var cache = studentGradeCache[grade];
       if (cache && (cache.lang === "gu" || cache.lang === "en")) return cache.lang;
@@ -4175,7 +4184,7 @@
         if (st.lowStudents && st.lowStudents.length) {
           html += "<div class='stu-low-list'>⚠️ ધ્યાન આપવા જેવા વિદ્યાર્થી (75%થી ઓછી હાજરી): "
             + st.lowStudents.map(function(x) {
-                return stuEsc(stuDisplayName(x.s, lang)) + " " + x.perc + "% (ગેર " + x.absent + ")";
+                return stuEsc(stuMonthStudentName(x.s, lang) || "—") + " " + x.perc + "% (ગેર " + x.absent + ")";
               }).join(" • ") + "</div>";
         }
       } else {
@@ -4208,15 +4217,15 @@
           var mark = x.marks[d - 1];
           cells += "<td" + (cCls ? " class='" + cCls + "'" : "") + ">" + (mark ? stuMonthSymbol(mark) : "") + "</td>";
         }
-        var father = lang === "en" ? (stuFatherEn(s) || stuFatherGu(s)) : (stuFatherGu(s) || stuFatherEn(s));
-        var mother = lang === "en" ? (stuMotherEn(s) || stuMotherGu(s)) : (stuMotherGu(s) || stuMotherEn(s));
-        var parents = [stuOtherName(s, lang),
+        var father = stuMonthFatherName(s, lang);
+        var mother = stuMonthMotherName(s, lang);
+        var parents = [
           father ? (lang === "en" ? "Father: " : "પિતા: ") + father : "",
           mother ? (lang === "en" ? "Mother: " : "માતા: ") + mother : ""].filter(Boolean).join(" • ");
         html += "<tr" + (idx % 2 === 1 ? " class='alt'" : "") + (s.left ? " style='opacity:.65;'" : "") + ">"
           + "<td>" + stuEsc(s.left ? "-" : (s.roll || (idx + 1))) + "</td>"
           + "<td>" + stuEsc(s.grNo || "") + "</td>"
-          + "<td class='nm'>" + stuEsc(stuDisplayName(s, lang)) + (s.left ? "<span class='stu-left-badge'>છોડી ગયા" + (s.leftDate ? " " + stuEsc(s.leftDate) : "") + "</span>" : "") + (parents ? "<span class='sub'>" + stuEsc(parents) + "</span>" : "") + "</td>"
+          + "<td class='nm'>" + stuEsc(stuMonthStudentName(s, lang) || "—") + (s.left ? "<span class='stu-left-badge'>છોડી ગયા" + (s.leftDate ? " " + stuEsc(s.leftDate) : "") + "</span>" : "") + (parents ? "<span class='sub'>" + stuEsc(parents) + "</span>" : "") + "</td>"
           + "<td>" + (s.gender === "કન્યા" ? "ક" : "કુ") + "</td>"
           + "<td>" + stuEsc(stuCategoryNorm(s.caste)) + "</td>"
           + "<td>" + stuEsc(s.dob || "") + "</td>"
@@ -4261,8 +4270,11 @@
         + "@page { size: A4 landscape; margin: 7mm; }"
         + "* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; font-family: 'Roboto', 'Hind Vadodara', sans-serif; }"
         + "body { margin:0; } h3 { text-align:center; margin:0 0 6px 0; font-size:15px; }"
-        + ".stu-month-table { border-collapse:collapse; font-size:9px; width:100%; white-space:nowrap; color:#1e293b; }"
-        + ".stu-month-table th, .stu-month-table td { border:1px solid #64748b; padding:2px 2.5px; text-align:center; }"
+        + ".stu-month-table { border-collapse:separate; border-spacing:0; border-top:1px solid #64748b; border-left:1px solid #64748b; font-size:9px; width:100%; white-space:nowrap; color:#1e293b; }"
+        + ".stu-month-table th, .stu-month-table td { border-right:1px solid #64748b; border-bottom:1px solid #64748b; padding:2px 2.5px; text-align:center; }"
+        + ".stu-month-table thead { display:table-header-group; }"
+        + ".stu-month-table tbody tr { break-inside:avoid !important; page-break-inside:avoid !important; }"
+        + ".stu-month-table td { break-inside:avoid !important; page-break-inside:avoid !important; }"
         + ".stu-month-table th { background:#dbeafe; color:#1e3a5f; }"
         + ".stu-month-table th.sun { background:#ffe4e6; color:#881337; }"
         + ".stu-month-table th.today { background:#fef08a; color:#713f12; }"
@@ -4302,7 +4314,8 @@
         + ".stu-insight b { display:block; font-size:10.5px; color:#17263b; }"
         + ".stu-insight.warn { border-color:#fecdd3; background:#fff1f2; } .stu-insight.good { border-color:#bbf7d0; background:#f0fdf4; }"
         + ".stu-low-list { margin-top:6px; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:8px; padding:5px 8px; font-size:9.5px; font-weight:700; color:#881337; line-height:1.5; }"
-        + ".sig { display:flex; justify-content:space-between; margin-top:22px; font-size:11px; font-weight:700; }"
+        + ".stu-sum-card, .stu-kpi { break-inside:avoid !important; page-break-inside:avoid !important; }"
+        + ".sig { display:flex; justify-content:space-between; margin-top:22px; font-size:11px; font-weight:700; break-inside:avoid !important; page-break-inside:avoid !important; }"
         + "</style></head><body><h3>" + stuEsc(title) + "</h3>"
         + buildStudentMonthTable(lastStudentMonth.grade, lastStudentMonth.month, lastStudentMonth.data)
         + "<p style='font-size:10.5px; margin:6px 0 0 0;'>✓ હાજર &nbsp; <span class='abs'>✗ ગેરહાજર</span> &nbsp; <span class='rec'>◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span class='late'>મો = રિસેસ બાદ મોડા</span> &nbsp; સરેરાશ હાજરી % = હાજર દિવસ ÷ કુલ ભરાયેલા દિવસ × 100</p>"
@@ -4322,6 +4335,7 @@
       if (!lastStudentMonth) return alert("લાઇવ પત્રક લોડ થઈ રહ્યું છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
       var grade = lastStudentMonth.grade, month = lastStudentMonth.month, data = lastStudentMonth.data;
       var st = stuMonthStats(grade, month, data);
+      var lang = (data && data.lang) || stuLangForGrade(grade);
       var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
       var monthNames = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"];
       var title = school + " — " + grade + " — વિદ્યાર્થીવાર હાજરી પત્રક — " + monthNames[st.mon - 1] + " " + st.year;
@@ -4329,7 +4343,11 @@
       if (typeof ExcelJS === 'undefined') { alert("Excel બનાવવાની સુવિધા લોડ થઈ નથી. ઇન્ટરનેટ ચકાસીને ફરી ખોલો."); return; }
       var wb = new ExcelJS.Workbook();
       var ws = wb.addWorksheet("હાજરી પત્રક");
-      var head = ["વ.પ. નં", "વયપત્રક નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ", "સ્થિતિ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"];
+      var head = ["વ.પ. નં", "વયપત્રક નં",
+        lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ",
+        lang === "en" ? "Father's English Name" : "પિતાનું ગુજરાતી નામ",
+        lang === "en" ? "Mother's English Name" : "માતાનું ગુજરાતી નામ",
+        "સ્થિતિ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"];
       for (var d = 1; d <= st.daysInMonth; d++) head.push(d + "\n" + stuDowShort(st.year, st.mon, d));
       head.push("કુલ દિવસ", "કુલ હાજર", "ગેરહાજર", "રિસેસ બાદ ગેર", "રિસેસ બાદ મોડા", "સરેરાશ હાજરી %");
       var totalCols = head.length;
@@ -4350,8 +4368,8 @@
       head.forEach(function(h, i) {
         var c = headRow.getCell(i + 1);
         c.value = h;
-        var isDayCol = i >= 14 && i < 14 + st.daysInMonth;
-        var dayNum = isDayCol ? i - 13 : 0;
+        var isDayCol = i >= 11 && i < 11 + st.daysInMonth;
+        var dayNum = isDayCol ? i - 10 : 0;
         var isTodayCol = isDayCol && st.year === nowX.getFullYear() && st.mon === nowX.getMonth() + 1 && dayNum === nowX.getDate();
         var isSunCol = isDayCol && new Date(st.year, st.mon - 1, dayNum).getDay() === 0;
         c.font = stuExcelFont(typeof h === "string", true, 10, isSunCol && !isTodayCol ? "FF881337" : "FF1E3A5F");
@@ -4360,7 +4378,7 @@
         c.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
       });
       headRow.height = 36;
-      var widths = [7, 9, 26, 26, 22, 22, 22, 22, 14, 10, 10, 12, 14, 14];
+      var widths = [7, 9, 30, 24, 24, 14, 10, 10, 12, 14, 14];
       for (var d2 = 1; d2 <= st.daysInMonth; d2++) widths.push(5.2);
       widths.push(9, 9, 9, 11, 11, 13);
       widths.forEach(function(wd, i) { ws.getColumn(i + 1).width = wd; });
@@ -4368,8 +4386,8 @@
         var s = x.s;
         var row = ws.getRow(4 + idx);
         var alt = idx % 2 === 1;
-        var vals = [s.left ? "-" : (s.roll || (idx + 1)), s.grNo || "", stuNameGu(s), stuNameEn(s),
-          stuFatherGu(s), stuFatherEn(s), stuMotherGu(s), stuMotherEn(s),
+        var vals = [s.left ? "-" : (s.roll || (idx + 1)), s.grNo || "",
+          stuMonthStudentName(s, lang), stuMonthFatherName(s, lang), stuMonthMotherName(s, lang),
           s.left ? ("છોડી ગયા" + (s.leftDate ? " " + s.leftDate : "")) : "ચાલુ",
           s.gender || "", stuCategoryNorm(s.caste), s.dob || "", s.admissionDate || "", s.leftDate || ""];
         x.marks.forEach(function(m) {
@@ -4379,21 +4397,21 @@
         vals.forEach(function(v, i) {
           var c = row.getCell(i + 1);
           c.value = (i >= totalCols - 6 || i === 0) && v !== "" && !isNaN(Number(v)) ? Number(v) : v;
-          var isDay = i >= 14 && i < 14 + st.daysInMonth;
-          var isSun = isDay && new Date(st.year, st.mon - 1, i - 13).getDay() === 0;
-          var gujText = ([2,4,6,8,9,10].indexOf(i) > -1 || v === "મો" || stuIsGuj(v));
-          c.font = stuExcelFont(gujText, i === 2 || i === 3 || i === totalCols - 1 || i === totalCols - 5, 10,
+          var isDay = i >= 11 && i < 11 + st.daysInMonth;
+          var isSun = isDay && new Date(st.year, st.mon - 1, i - 10).getDay() === 0;
+          var gujText = ((lang !== "en" && i >= 2 && i <= 4) || [5,6,7].indexOf(i) > -1 || v === "મો" || stuIsGuj(v));
+          c.font = stuExcelFont(gujText, i === 2 || i === totalCols - 1 || i === totalCols - 5, 10,
             v === "✗" ? "FFDC2626" : (v === "◐" ? "FFD97706" : (v === "મો" ? "FF7C3AED" : "FF17263B")));
-          var isToday = isDay && st.year === nowX.getFullYear() && st.mon === nowX.getMonth() + 1 && (i - 13) === nowX.getDate();
+          var isToday = isDay && st.year === nowX.getFullYear() && st.mon === nowX.getMonth() + 1 && (i - 10) === nowX.getDate();
           c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isToday ? (alt ? "FFFEF9C3" : "FFFEFCE8") : (isSun ? (alt ? "FFFFE4E6" : "FFFFF1F2") : (alt ? "FFEFF6FF" : "FFFFFFFF")) } };
-          c.alignment = { horizontal: (i >= 2 && i <= 7) ? "left" : "center", vertical: "middle" };
+          c.alignment = { horizontal: (i >= 2 && i <= 4) ? "left" : "center", vertical: "middle" };
           c.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
-          if (i === 11 || i === 12 || i === 13) c.numFmt = "@";
+          if (i === 8 || i === 9 || i === 10) c.numFmt = "@";
           if (i === totalCols - 1) c.numFmt = '0.0"%"';
         });
         row.height = 17;
       });
-      ws.views = [{ state: "frozen", xSplit: 4, ySplit: 3 }];
+      ws.views = [{ state: "frozen", xSplit: 3, ySplit: 3 }];
       ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: totalCols } };
       ws.pageSetup = { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
       ws.pageMargins = { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 };
@@ -4467,7 +4485,7 @@
         ["સૌથી વધુ હાજરીનો દિવસ", stuDayLabel(st, st.bestDay) + " • " + (st.bestDay ? st.bestDay.perc : 0) + "%"],
         ["સૌથી ઓછી હાજરીનો દિવસ", stuDayLabel(st, st.worstDay) + " • " + (st.worstDay ? st.worstDay.perc : 0) + "%"],
         ["છેલ્લી નામવાર હાજરી", stuDayLabel(st, st.lastFilledDay)],
-        ["ધ્યાન આપવા જેવા વિદ્યાર્થી (75%થી ઓછી)", st.lowStudents.length ? st.lowStudents.map(function(x) { return stuDisplayName(x.s, data.lang || "gu") + " " + x.perc + "%"; }).join(" • ") : "કોઈ નથી"]
+        ["ધ્યાન આપવા જેવા વિદ્યાર્થી (75%થી ઓછી)", st.lowStudents.length ? st.lowStudents.map(function(x) { return (stuMonthStudentName(x.s, lang) || "—") + " " + x.perc + "%"; }).join(" • ") : "કોઈ નથી"]
       ] : [["નામવાર હાજરી", "આ મહિનામાં ભરાઈ નથી"]];
       insightRows.forEach(function(vals, r) {
         ws2.mergeCells(rNext + r, 1, rNext + r, 3);
