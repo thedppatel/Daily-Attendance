@@ -4447,11 +4447,12 @@
 
     // પ્રિન્ટ પહેલા ખરેખર ઊંચાઈ માપીને પાના ભરીએ છીએ, જેથી નીચે ખાલી જગ્યા ન રહે
     // અને રજા / રવિવારનું નામ દરેક પાને કોલમની વચ્ચે આવે.
-    function paginateStudentMonthPrint(w) {
+    function paginateStudentMonthPrint(w, fromBeforePrint) {
       try {
         var doc = w.document;
         var tables = Array.prototype.slice.call(doc.querySelectorAll('.stu-month-table'));
         if (!tables.length) return;
+        tables.forEach(function(tb) { tb.style.height = ''; });
         var rows = [];
         tables.forEach(function(tb) {
           Array.prototype.slice.call(tb.querySelectorAll('tbody tr')).forEach(function(r) { rows.push(r); });
@@ -4493,15 +4494,20 @@
         var titleH = titleEl ? titleEl.offsetHeight + 4 : 0;
         var summaryH = summaryEl ? summaryEl.offsetHeight + 6 : 0;
         var reserveH = (footEl ? footEl.offsetHeight + 6 : 0) + (sigEl ? sigEl.offsetHeight + 14 : 0);
-        var heights = rows.map(function(r) { return r.offsetHeight; });
-        var pageH = (196 / 25.4) * 96 - 5;
+        var heights = rows.map(function(r) { return Math.max(1, r.offsetHeight - 1); });
+        var pageH = (196 / 25.4) * 96 - 10;
+        if (fromBeforePrint && w.matchMedia && w.matchMedia('print').matches &&
+            w.innerHeight > 400 && w.innerHeight < 1000 &&
+            w.innerWidth / w.innerHeight > 1.38 && w.innerWidth / w.innerHeight < 1.50) {
+          pageH = w.innerHeight - 4;
+        }
         var chunks = [];
         var idx = 0, first = true;
         while (idx < rows.length) {
-          var cap = pageH - headerH - (first ? titleH + summaryH : 0);
+          var cap = pageH - (headerH - 1) - (first ? titleH + summaryH + 24 : 0);
           var remainingH = 0;
           for (var ri = idx; ri < rows.length; ri++) remainingH += heights[ri];
-          var limit = remainingH <= cap - reserveH ? cap - reserveH : cap;
+          var limit = remainingH <= cap ? cap - reserveH : cap;
           var take = 0, used = 0;
           while (idx + take < rows.length && (take === 0 || used + heights[idx + take] <= limit)) {
             used += heights[idx + take];
@@ -4518,6 +4524,10 @@
         chunks.forEach(function(chunk, chunkIdx) {
           var table = doc.createElement('table');
           table.className = 'stu-month-table' + (chunkIdx < chunks.length - 1 ? ' print-chunk' : '');
+          if (chunkIdx < chunks.length - 1) {
+            var targetH = pageH - 10 - (chunkIdx === 0 ? titleH + summaryH : 0);
+            if (targetH > 0) table.style.height = targetH + 'px';
+          }
           if (colgroup) table.appendChild(colgroup.cloneNode(true));
           table.appendChild(thead.cloneNode(true));
           var tbody = doc.createElement('tbody');
@@ -4560,7 +4570,7 @@
         + ".stu-month-table th, .stu-month-table td { border-right:1px solid #64748b; border-bottom:1px solid #64748b; padding:1.6px 2.5px; text-align:center; }"
         + ".stu-month-table thead { display:table-header-group; }"
         + ".stu-month-table tbody tr { break-inside:avoid !important; page-break-inside:avoid !important; }"
-        + ".stu-month-table td { break-inside:avoid !important; page-break-inside:avoid !important; }"
+
         + ".stu-month-table th { background:#dbeafe; color:#1e3a5f; }"
         + ".stu-month-table th.sun { background:#ffe4e6; color:#881337; }"
         + ".stu-month-table th.today { background:#fef08a; color:#713f12; }"
@@ -4622,6 +4632,7 @@
         + "</body></html>");
       w.document.close();
       w.focus();
+      w.onbeforeprint = function() { paginateStudentMonthPrint(w, true); };
       var printed = false;
       function doPrint() {
         if (!printed) {
