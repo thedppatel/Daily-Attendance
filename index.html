@@ -4349,20 +4349,7 @@
         if (new Date(st.year, st.mon - 1, d).getDay() === 0) return "રવિવાર";
         return "";
       }
-      var chunks = [];
-      if (!st.students.length) {
-        chunks.push({ start: 0, end: 0 });
-      } else if (forPrint) {
-        var pos = 0, firstChunk = true;
-        while (pos < st.students.length) {
-          var size = firstChunk ? 11 : 22;
-          firstChunk = false;
-          chunks.push({ start: pos, end: Math.min(pos + size, st.students.length) });
-          pos += size;
-        }
-      } else {
-        chunks.push({ start: 0, end: st.students.length });
-      }
+      var chunks = [{ start: 0, end: st.students.length }];
       var colgroup = "";
       if (forPrint) {
         var dayW = (46.7 / st.daysInMonth).toFixed(3);
@@ -4382,8 +4369,9 @@
           + "</th><th>કુ/ક</th><th>કેટેગરી</th><th>જન્મ તારીખ</th><th>શાળા દાખલ તારીખ</th><th>શાળા છોડ્યા તારીખ</th>";
         for (var d = 1; d <= st.daysInMonth; d++) {
           var dCls = stuDayCls(d);
+          var dowTxt = (st.holidayByDay && st.holidayByDay[d]) ? "રજા" : stuDowShort(st.year, st.mon, d);
           html += "<th" + (dCls ? " class='" + dCls + "'" : "") + ">" + d
-            + "<span class='dow'>" + stuDowShort(st.year, st.mon, d) + "</span></th>";
+            + "<span class='dow'>" + dowTxt + "</span></th>";
         }
         html += "<th>કુલ દિવસ</th><th>હાજર</th><th>ગેર</th><th>રિસેસ ગેર</th><th>મોડા</th><th>સરેરાશ હાજરી %</th></tr></thead><tbody>";
         for (var idx = chunk.start; idx < chunk.end; idx++) {
@@ -4392,14 +4380,6 @@
           var localIdx = idx - chunk.start;
           var cells = "";
           for (var dd = 1; dd <= st.daysInMonth; dd++) {
-            var bodyName = stuDayBodyName(dd);
-            if (bodyName) {
-              if (localIdx === 0) {
-                cells += "<td class='" + stuDayCls(dd) + " day-name-cell' rowspan='" + chunkSize + "'>"
-                  + "<span class='day-name'>" + stuEsc(bodyName) + "</span></td>";
-              }
-              continue;
-            }
             var cCls = stuDayCls(dd);
             var mark = x.marks[dd - 1];
             cells += "<td" + (cCls ? " class='" + cCls + "'" : "") + ">" + (mark ? stuMonthSymbol(mark) : "") + "</td>";
@@ -4424,7 +4404,15 @@
         }
         html += "</tbody></table>";
       });
-      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: આછા રાખોડી ખાના રજાના અને ગુલાબી ખાના રવિવારના છે, નામ કોલમમાં ઊભું લખેલું છે. ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
+      var holList = [];
+      if (st.holidayByDay) {
+        for (var hd = 1; hd <= st.daysInMonth; hd++) {
+          if (st.holidayByDay[hd]) holList.push(hd + " " + st.holidayByDay[hd]);
+        }
+      }
+      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: આછા રાખોડી ખાના રજાના અને ગુલાબી ખાના રવિવારના છે."
+        + (holList.length ? " રજા: " + stuEsc(holList.join(", ")) + "." : "")
+        + " ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
       return html;
     }
 
@@ -4627,18 +4615,16 @@
         + ".sig { display:flex; justify-content:space-between; margin-top:14px; font-size:11px; font-weight:700; break-inside:avoid !important; page-break-inside:avoid !important; }"
         + "</style></head><body><h3>" + stuEsc(title) + "</h3>"
         + buildStudentMonthTable(lastStudentMonth.grade, lastStudentMonth.month, lastStudentMonth.data, true)
-        + "<p style='font-size:10.5px; margin:6px 0 0 0;'>✓ હાજર &nbsp; <span class='abs'>✗ ગેરહાજર</span> &nbsp; <span class='rec'>◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span class='late'>મો = રિસેસ બાદ મોડા</span> &nbsp; આછો રાખોડી ખાનો = રજા, ગુલાબી ખાનો = રવિવાર (નામ કોલમમાં ઊભું) &nbsp; સરેરાશ હાજરી % = હાજર દિવસ ÷ કુલ ભરાયેલા દિવસ × 100</p>"
+        + "<p style='font-size:10.5px; margin:6px 0 0 0;'>✓ હાજર &nbsp; <span class='abs'>✗ ગેરહાજર</span> &nbsp; <span class='rec'>◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span class='late'>મો = રિસેસ બાદ મોડા</span> &nbsp; આછો રાખોડી ખાનો = રજા, ગુલાબી ખાનો = રવિવાર &nbsp; સરેરાશ હાજરી % = હાજર દિવસ ÷ કુલ ભરાયેલા દિવસ × 100</p>"
         + "<div class='sig'><span>વર્ગ શિક્ષકની સહી: ____________________</span><span>આચાર્યશ્રીની સહી: ____________________</span></div>"
         + "</body></html>");
       w.document.close();
       w.focus();
-      w.onbeforeprint = function() { paginateStudentMonthPrint(w, true); };
       var printed = false;
       function doPrint() {
         if (!printed) {
           printed = true;
-          paginateStudentMonthPrint(w);
-          setTimeout(function() { paginateStudentMonthPrint(w); w.print(); }, 120);
+          w.print();
         }
       }
       if (w.document.fonts && w.document.fonts.ready) w.document.fonts.ready.then(function() { setTimeout(doPrint, 150); });
