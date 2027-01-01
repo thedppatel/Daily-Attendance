@@ -4507,7 +4507,7 @@
           var cap = pageH - (headerH - 1) - (first ? titleH + summaryH + 24 : 0);
           var remainingH = 0;
           for (var ri = idx; ri < rows.length; ri++) remainingH += heights[ri];
-          var limit = remainingH <= cap ? cap - reserveH : cap;
+          var limit = remainingH <= cap ? cap - reserveH : cap - 33;
           var take = 0, used = 0;
           while (idx + take < rows.length && (take === 0 || used + heights[idx + take] <= limit)) {
             used += heights[idx + take];
@@ -4525,7 +4525,7 @@
           var table = doc.createElement('table');
           table.className = 'stu-month-table' + (chunkIdx < chunks.length - 1 ? ' print-chunk' : '');
           if (chunkIdx < chunks.length - 1) {
-            var targetH = pageH - 10 - (chunkIdx === 0 ? titleH + summaryH : 0);
+            var targetH = pageH - (chunkIdx === 0 ? titleH + summaryH : 0);
             if (targetH > 0) table.style.height = targetH + 'px';
           }
           if (colgroup) table.appendChild(colgroup.cloneNode(true));
