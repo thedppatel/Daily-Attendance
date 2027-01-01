@@ -4355,7 +4355,7 @@
       } else if (forPrint) {
         var pos = 0, firstChunk = true;
         while (pos < st.students.length) {
-          var size = firstChunk ? 14 : 23;
+          var size = firstChunk ? 11 : 22;
           firstChunk = false;
           chunks.push({ start: pos, end: Math.min(pos + size, st.students.length) });
           pos += size;
@@ -4365,11 +4365,11 @@
       }
       var colgroup = "";
       if (forPrint) {
-        var dayW = (47 / st.daysInMonth).toFixed(3);
+        var dayW = (46.7 / st.daysInMonth).toFixed(3);
         colgroup = "<colgroup>"
-          + [2, 2.6, 13, 1.6, 3.2, 4.2, 4.2, 4.2].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("");
+          + [1.7, 2.2, 16.8, 1.3, 3.2, 4.2, 4.2, 4.2].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("");
         for (var cd = 1; cd <= st.daysInMonth; cd++) colgroup += "<col style='width:" + dayW + "%'>";
-        colgroup += [3, 3, 2.4, 3.2, 2.6, 3.8].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("")
+        colgroup += [2.6, 2.6, 2.1, 2.8, 2.3, 3.1].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("")
           + "</colgroup>";
       }
       var html = buildStudentMonthSummary(grade, st, lang);
@@ -4568,8 +4568,10 @@
         + ".stu-month-table th.sun .dow { color:#9f1239; }"
         + ".stu-month-table th.today .dow { color:#854d0e; }"
         + ".stu-month-table td { background:#ffffff; }"
-        + ".stu-month-table td.nm { text-align:left; font-weight:700; white-space:normal; min-width:105px; }"
-        + ".stu-month-table td.nm .sub { display:block; font-size:7px; line-height:1.12; font-weight:600; color:#475569; }"
+        + ".stu-month-table td.nm { text-align:left; font-weight:700; white-space:normal; }"
+        + ".stu-month-table td.nm .sub { display:block; font-size:6.8px; line-height:1.12; font-weight:600; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }"
+        + ".stu-month-table td:nth-child(5) { font-size:8px; }"
+        + ".stu-month-table td:nth-child(6), .stu-month-table td:nth-child(7), .stu-month-table td:nth-child(8) { font-size:8.5px; letter-spacing:-.3px; }"
         + ".stu-month-table tr.alt td { background:#eff6ff; }"
         + ".stu-month-table td.sun { background:#fff1f2; color:#1e293b; }"
         + ".stu-month-table tr.alt td.sun { background:#ffe4e6; }"
@@ -4588,29 +4590,29 @@
         + ".stu-month-table td.sun .day-name { color:#9f1239; }"
         + ".stu-left-badge { background:#fee2e2; color:#b91c1c; font-size:7.5px; font-weight:800; border-radius:8px; padding:0 5px; margin-left:4px; }"
         + ".abs { color:#dc2626; font-weight:900; } .rec { color:#d97706; font-weight:900; } .late { color:#7c3aed; font-weight:900; }"
-        + ".stu-sum-wrap { position:static; width:100%; box-sizing:border-box; background:#f8fafc; border:1.5px solid #94a3b8; border-radius:10px; padding:5px 8px; margin:0 0 6px 0; color:#1e293b; }"
+        + ".stu-sum-wrap { position:static; width:100%; box-sizing:border-box; background:#f8fafc; border:1.5px solid #94a3b8; border-radius:10px; padding:4px 7px; margin:0 0 5px 0; color:#1e293b; }"
         + ".stu-sum-head { display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; }"
-        + ".stu-sum-head .ttl { font-size:12px; font-weight:900; color:#1e3a5f; }"
+        + ".stu-sum-head .ttl { font-size:11px; font-weight:900; color:#1e3a5f; }"
         + ".stu-sum-head .note { font-size:8.5px; font-weight:700; color:#475569; }"
         + ".stu-kpi-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-bottom:5px; }"
         + ".stu-kpi { border:1.5px solid #bfdbfe; background:#eff6ff; border-radius:9px; padding:4px 7px; }"
         + ".stu-kpi.teal { border-color:#99f6e4; background:#f0fdfa; } .stu-kpi.amber { border-color:#fde68a; background:#fffbeb; } .stu-kpi.rose { border-color:#fecdd3; background:#fff1f2; }"
-        + ".stu-kpi .v { font-size:13px; font-weight:900; line-height:1.1; } .stu-kpi .l { font-size:8.5px; font-weight:800; } .stu-kpi .s { font-size:8px; font-weight:700; color:#475569; }"
+        + ".stu-kpi .v { font-size:12px; font-weight:900; line-height:1.1; } .stu-kpi .l { font-size:8.5px; font-weight:800; } .stu-kpi .s { font-size:8px; font-weight:700; color:#475569; }"
         + ".stu-gender-bar { display:flex; height:6px; border-radius:99px; overflow:hidden; background:#fce7f3; margin-top:4px; } .stu-gender-bar i { display:block; height:100%; background:#60a5fa; }"
         + ".stu-sum-grid { display:grid; grid-template-columns:1.18fr .82fr; gap:6px; }"
         + ".stu-sum-card { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:9px; padding:5px 7px; }"
         + ".stu-sum-title { font-size:10px; font-weight:900; color:#1e3a5f; margin:0 0 3px 0; }"
-        + ".stu-sum-table { border-collapse:collapse; width:100%; font-size:9px; white-space:nowrap; }"
-        + ".stu-sum-table th, .stu-sum-table td { border:1px solid #94a3b8; padding:1.8px 4px; text-align:center; }"
+        + ".stu-sum-table { border-collapse:collapse; width:100%; font-size:8.5px; white-space:nowrap; }"
+        + ".stu-sum-table th, .stu-sum-table td { border:1px solid #94a3b8; padding:1.4px 4px; text-align:center; }"
         + ".stu-sum-table th { background:#dbeafe; color:#1e3a5f; } .stu-sum-table td:first-child { text-align:left; font-weight:700; }"
         + ".stu-sum-table tr.alt td { background:#f8fafc; } .stu-sum-table tr.total td { background:#dbeafe; font-weight:900; color:#1e3a5f; }"
         + ".stu-sum-table td.zero, .stu-sum-table .zero { color:#94a3b8; }"
         + ".stu-bar { display:block; height:4px; background:#e2e8f0; border-radius:99px; margin-top:2px; overflow:hidden; } .stu-bar i { display:block; height:100%; background:#60a5fa; }"
         + ".stu-insight-grid { display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-top:5px; }"
-        + ".stu-insight { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:4px 6px; font-size:8px; font-weight:700; color:#475569; }"
+        + ".stu-insight { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:3px 5px; font-size:7.5px; font-weight:700; color:#475569; }"
         + ".stu-insight b { display:block; font-size:10px; color:#17263b; }"
         + ".stu-insight.warn { border-color:#fecdd3; background:#fff1f2; } .stu-insight.good { border-color:#bbf7d0; background:#f0fdf4; }"
-        + ".stu-low-list { margin-top:5px; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:8px; padding:4px 7px; font-size:9px; font-weight:700; color:#881337; line-height:1.35; }"
+        + ".stu-low-list { margin-top:5px; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:8px; padding:3px 6px; font-size:8.5px; font-weight:700; color:#881337; line-height:1.3; }"
         + ".stu-sum-card, .stu-kpi { break-inside:avoid !important; page-break-inside:avoid !important; }"
         + ".sig { display:flex; justify-content:space-between; margin-top:14px; font-size:11px; font-weight:700; break-inside:avoid !important; page-break-inside:avoid !important; }"
         + "</style></head><body><h3>" + stuEsc(title) + "</h3>"
@@ -4625,7 +4627,7 @@
         if (!printed) {
           printed = true;
           paginateStudentMonthPrint(w);
-          setTimeout(function() { w.print(); }, 60);
+          setTimeout(function() { paginateStudentMonthPrint(w); w.print(); }, 120);
         }
       }
       if (w.document.fonts && w.document.fonts.ready) w.document.fonts.ready.then(function() { setTimeout(doPrint, 150); });
