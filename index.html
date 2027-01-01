@@ -374,7 +374,8 @@
     }
     .stu-month-table { border-collapse:collapse; font-size:11px; white-space:nowrap; color:#1e293b; }
     .stu-month-table th, .stu-month-table td { border:1px solid #94a3b8; padding:3px 4px; text-align:center; }
-    .stu-month-table th { background:#dbeafe; color:#1e3a5f; font-weight:800; }
+    .stu-month-table th { background:#dbeafe; color:#1e3a5f; font-weight:800; white-space:normal; overflow-wrap:break-word; line-height:1.15; vertical-align:middle; }
+    .stu-month-table th.day-head { white-space:nowrap; }
     .stu-month-table th.sun { background:#ffe4e6; color:#881337; }
     .stu-month-table th.today { background:#fef08a; color:#713f12; }
     .stu-month-table th .dow { display:block; font-size:9px; font-weight:700; color:#475569; }
@@ -4352,9 +4353,9 @@
       var chunks = [{ start: 0, end: st.students.length }];
       var colgroup = "";
       if (forPrint) {
-        var dayW = (46.7 / st.daysInMonth).toFixed(3);
+        var dayW = (45.7 / st.daysInMonth).toFixed(3);
         colgroup = "<colgroup>"
-          + [1.7, 2.2, 16.8, 1.3, 3.2, 4.2, 4.2, 4.2].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("");
+          + [2.0, 2.6, 15.3, 1.6, 3.2, 4.7, 4.7, 4.7].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("");
         for (var cd = 1; cd <= st.daysInMonth; cd++) colgroup += "<col style='width:" + dayW + "%'>";
         colgroup += [2.6, 2.6, 2.1, 2.8, 2.3, 3.1].map(function(w) { return "<col style='width:" + w + "%'>"; }).join("")
           + "</colgroup>";
@@ -4370,7 +4371,7 @@
         for (var d = 1; d <= st.daysInMonth; d++) {
           var dCls = stuDayCls(d);
           var dowTxt = (st.holidayByDay && st.holidayByDay[d]) ? "રજા" : stuDowShort(st.year, st.mon, d);
-          html += "<th" + (dCls ? " class='" + dCls + "'" : "") + ">" + d
+          html += "<th class='day-head" + (dCls ? " " + dCls : "") + "'>" + d
             + "<span class='dow'>" + dowTxt + "</span></th>";
         }
         html += "<th>કુલ દિવસ</th><th>હાજર</th><th>ગેર</th><th>રિસેસ ગેર</th><th>મોડા</th><th>સરેરાશ હાજરી %</th></tr></thead><tbody>";
@@ -4410,9 +4411,9 @@
           if (st.holidayByDay[hd]) holList.push(hd + " " + st.holidayByDay[hd]);
         }
       }
-      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: આછા રાખોડી ખાના રજાના અને ગુલાબી ખાના રવિવારના છે."
+      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ:"
         + (holList.length ? " રજા: " + stuEsc(holList.join(", ")) + "." : "")
-        + " ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
+        + " સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
       return html;
     }
 
@@ -4559,7 +4560,8 @@
         + ".stu-month-table thead { display:table-header-group; }"
         + ".stu-month-table tbody tr { break-inside:avoid !important; page-break-inside:avoid !important; }"
 
-        + ".stu-month-table th { background:#dbeafe; color:#1e3a5f; }"
+        + ".stu-month-table th { background:#dbeafe; color:#1e3a5f; white-space:normal; overflow-wrap:break-word; line-height:1.15; vertical-align:middle; }"
+        + ".stu-month-table th.day-head { white-space:nowrap; }"
         + ".stu-month-table th.sun { background:#ffe4e6; color:#881337; }"
         + ".stu-month-table th.today { background:#fef08a; color:#713f12; }"
         + ".stu-month-table th .dow { display:block; font-size:7.5px; font-weight:700; color:#475569; }"
