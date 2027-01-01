@@ -388,6 +388,12 @@
     .stu-month-table tr.alt td.sun { background:#ffe4e6; }
     .stu-month-table td.today { background:#fefce8; }
     .stu-month-table tr.alt td.today { background:#fef9c3; }
+    /* જાહેર રજા: બ્લેક-એન્ડ-વ્હાઈટ પ્રિન્ટમાં શાહી ન બગડે એવો આછો રાખોડી રંગ */
+    .stu-month-table th.hol { background:#eef2f6; color:#334155; vertical-align:top; }
+    .stu-month-table th.hol .dow { color:#64748b; }
+    .stu-month-table td.hol { background:#f7f9fb; }
+    .stu-month-table tr.alt td.hol { background:#eef2f6; }
+    .stu-month-table th .hol-name { display:inline-block; writing-mode:vertical-rl; transform:rotate(180deg); font-size:9.5px; font-weight:800; color:#475569; letter-spacing:.4px; white-space:nowrap; margin-top:3px; }
     .stu-mode-btn { width:auto !important; flex:1; margin:0 !important; padding:9px 10px !important; font-size:13.5px !important; font-weight:800; border-radius:12px !important; background:#f8fafc; color:#475569; box-shadow:none !important; border:2px solid #cbd5e1; }
     .stu-mode-btn.on-numbers { background:#e0f2fe; color:#075985; border-color:#0284c7; }
     .stu-mode-btn.on-name { background:#ccfbf1; color:#115e59; border-color:#0d9488; }
@@ -626,7 +632,7 @@
         <button type="button" id="stuMonthLangGuBtn" class="stu-lang-btn" onclick="setStudentMonthLang('gu')">ગુજરાતી નામ</button>
         <button type="button" id="stuMonthLangEnBtn" class="stu-lang-btn" onclick="setStudentMonthLang('en')">English Name</button>
       </div>
-      <div style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:8px;">✓ હાજર &nbsp; <span style="color:#dc2626;">✗ ગેરહાજર</span> &nbsp; <span style="color:#d97706;">◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span style="color:#7c3aed;">મો = રિસેસ બાદ મોડા</span> &nbsp; ખાલી = નામવાર હાજરી ભરાઈ નથી / રજા &nbsp; <span style="background:#fef9c3; padding:1px 6px; border-radius:6px;">પીળો ખાનો = આજની તારીખ</span></div>
+      <div style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:8px;">✓ હાજર &nbsp; <span style="color:#dc2626;">✗ ગેરહાજર</span> &nbsp; <span style="color:#d97706;">◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span style="color:#7c3aed;">મો = રિસેસ બાદ મોડા</span> &nbsp; ખાલી = આ વર્ગની નામવાર હાજરી ભરાઈ નથી &nbsp; <span style="background:#eef2f6; padding:1px 6px; border-radius:6px;">આછો રાખોડી ખાનો = રજા (નામ ઊભું લખેલું)</span> &nbsp; <span style="background:#fef9c3; padding:1px 6px; border-radius:6px;">પીળો ખાનો = આજની તારીખ</span></div>
       <div id="studentMonthWrap" style="overflow:auto; max-height:55vh;"></div>
       <div id="studentMonthMsg" style="text-align:center; font-weight:700; margin-top:8px; font-size:13px;"></div>
     </div>
@@ -1076,6 +1082,19 @@
             <button type="button" onclick="openStudentMonthModal()" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); padding: 12px; font-size: 14.5px; margin: 0; box-shadow: none;">
               📅 વિદ્યાર્થીવાર માસિક હાજરી પત્રક
             </button>
+            <button type="button" onclick="togglePublicHolidayBox()" style="background: linear-gradient(135deg, #475569, #64748b); padding: 12px; font-size: 14.5px; margin: 0; box-shadow: none;">
+              🏖️ જાહેર રજાઓ નોંધો (અગાઉથી)
+            </button>
+            <div id="publicHolidayBox" style="display:none; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; text-align:left;">
+              <div style="font-size:12.5px; font-weight:700; color:#475569; margin-bottom:8px;">જાહેર રજાની તારીખ અને નામ નોંધો. એ તારીખ માસિક હાજરી પત્રકમાં આછા રાખોડી રંગે દેખાશે અને રજાનું નામ કોલમમાં ઊભું લખાઈને આવશે.</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="date" id="holidayDateInput" class="roboto-num" style="flex:1; min-width:140px; padding:9px; font-size:14px;">
+                <input type="text" id="holidayNameInput" placeholder="રજાનું નામ, દા.ત. મકર સંક્રાંતિ" style="flex:2; min-width:170px; padding:9px; font-size:14px;">
+              </div>
+              <button type="button" id="holidaySaveBtn" onclick="savePublicHolidayUI()" style="width:100%; margin:9px 0 0 0; padding:11px; font-size:14.5px; background:#475569; box-shadow:none;">💾 રજા સાચવો</button>
+              <div id="holidayMsg" style="font-size:13px; font-weight:800; text-align:center; margin-top:8px;"></div>
+              <div id="holidayListBox" style="margin-top:8px;"></div>
+            </div>
             <button type="button" id="btnManualTransfer" onclick="manualDataTransfer()" style="background: linear-gradient(135deg, #6d28d9, #8b5cf6); padding: 12px; font-size: 14.5px; margin: 0; box-shadow: none;">
               ⚡ આજનો ડેટા History માં ટ્રાન્સફર કરો
             </button>
@@ -3998,6 +4017,108 @@
       if (status === "RL") return "<span class='late'>મો</span>";
       return "✓";
     }
+
+    // ===== જાહેર રજાઓ (આચાર્ય એડમિન) =====
+    var publicHolidaysCache = null;
+    function holidayMsg(text, color) {
+      var el = document.getElementById('holidayMsg');
+      if (el) { el.textContent = text || ""; el.style.color = color || "#15803d"; }
+    }
+    function togglePublicHolidayBox() {
+      var box = document.getElementById('publicHolidayBox');
+      if (!box) return;
+      if (box.style.display === 'none' || !box.style.display) {
+        box.style.display = 'block';
+        loadPublicHolidays();
+      } else {
+        box.style.display = 'none';
+      }
+    }
+    function renderPublicHolidays(holidays) {
+      publicHolidaysCache = holidays || {};
+      var box = document.getElementById('holidayListBox');
+      if (!box) return;
+      var keys = Object.keys(publicHolidaysCache).sort();
+      if (!keys.length) {
+        box.innerHTML = "<div style='font-size:13px; font-weight:700; color:#64748b;'>હજુ કોઈ જાહેર રજા નોંધાયેલી નથી.</div>";
+        return;
+      }
+      box.innerHTML = "<div style='font-size:13px; font-weight:900; color:#334155; margin-bottom:6px;'>નોંધાયેલી રજાઓ (" + keys.length + ")</div>"
+        + keys.map(function(ymd) {
+            var p = ymd.split("-");
+            var dow = stuDowShort(parseInt(p[0], 10), parseInt(p[1], 10), parseInt(p[2], 10));
+            return "<div style='display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; margin-bottom:6px;'>"
+              + "<span style='font-size:13.5px; font-weight:800; color:#1e293b;'><span class='roboto-num'>" + convertYMDtoDMY(ymd) + "</span> (" + dow + ") — " + stuEsc(publicHolidaysCache[ymd]) + "</span>"
+              + "<button type='button' onclick=\"deletePublicHolidayUI('" + ymd + "')\" style='width:auto; margin:0; padding:6px 11px; font-size:12.5px; background:#dc2626; box-shadow:none;'>કાઢો</button>"
+              + "</div>";
+          }).join("");
+    }
+    function refreshLastStudentMonthHolidays(holidays) {
+      if (!lastStudentMonth || !lastStudentMonth.data) return;
+      var month = lastStudentMonth.month;
+      var filtered = {};
+      Object.keys(holidays || {}).forEach(function(k) {
+        if (k.indexOf(month) === 0) filtered[k] = holidays[k];
+      });
+      lastStudentMonth.data.holidays = filtered;
+      var modal = document.getElementById('studentMonthModal');
+      if (modal && modal.style.display === 'flex') {
+        document.getElementById('studentMonthWrap').innerHTML =
+          buildStudentMonthTable(lastStudentMonth.grade, month, lastStudentMonth.data);
+      }
+    }
+    function loadPublicHolidays() {
+      var box = document.getElementById('holidayListBox');
+      if (box) box.innerHTML = "<div style='font-size:13px; font-weight:700; color:#64748b;'>રજાઓ લોડ થઈ રહી છે...</div>";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) renderPublicHolidays(res.holidays || {});
+          else holidayMsg("❌ " + (res && res.message ? res.message : "રજાઓ લોડ થઈ શકી નહીં."), "#dc2626");
+        })
+        .withFailureHandler(function(err) { holidayMsg("❌ સર્વર ભૂલ: " + err.message, "#dc2626"); })
+        .getPublicHolidays(activeDiseCode);
+    }
+    function savePublicHolidayUI() {
+      var ymd = document.getElementById('holidayDateInput').value;
+      var name = document.getElementById('holidayNameInput').value.trim();
+      if (!ymd) { holidayMsg("તારીખ પસંદ કરો.", "#dc2626"); return; }
+      if (!name) { holidayMsg("રજાનું નામ લખો.", "#dc2626"); return; }
+      var btn = document.getElementById('holidaySaveBtn');
+      btn.disabled = true; btn.textContent = "સાચવી રહ્યા છીએ...";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = "💾 રજા સાચવો";
+          if (res && res.success) {
+            document.getElementById('holidayNameInput').value = "";
+            renderPublicHolidays(res.holidays || {});
+            refreshLastStudentMonthHolidays(res.holidays || {});
+            holidayMsg("✅ " + convertYMDtoDMY(ymd) + " — " + name + " રજા સાચવાઈ ગઈ.");
+          } else {
+            holidayMsg("❌ " + (res && res.message ? res.message : "રજા સાચવાઈ શકી નહીં."), "#dc2626");
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.textContent = "💾 રજા સાચવો";
+          holidayMsg("❌ સર્વર ભૂલ: " + err.message, "#dc2626");
+        })
+        .savePublicHoliday(activeDiseCode, ymd, name);
+    }
+    function deletePublicHolidayUI(ymd) {
+      var name = (publicHolidaysCache && publicHolidaysCache[ymd]) || "";
+      if (!confirm(convertYMDtoDMY(ymd) + " — " + name + "\nઆ રજા કાઢી નાખવી છે?")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            renderPublicHolidays(res.holidays || {});
+            refreshLastStudentMonthHolidays(res.holidays || {});
+            holidayMsg("✅ રજા કાઢી નાખી.");
+          } else {
+            holidayMsg("❌ " + (res && res.message ? res.message : "રજા કાઢી શકાઈ નહીં."), "#dc2626");
+          }
+        })
+        .withFailureHandler(function(err) { holidayMsg("❌ સર્વર ભૂલ: " + err.message, "#dc2626"); })
+        .deletePublicHoliday(activeDiseCode, ymd);
+    }
     function stuMonthStats(grade, month, data) {
       var parts = month.split("-");
       var year = parseInt(parts[0], 10), mon = parseInt(parts[1], 10);
@@ -4009,6 +4130,18 @@
         var absentObj = (data.attendance || {})[ymd] || {};
         if (Object.keys(absentObj).length || (data.filledDays && data.filledDays[ymd])) filledMap[ymd] = true;
       });
+      // જાહેર રજાઓ: નોંધેલી રજા નામ સાથે; વીતી ગયેલા દિવસે આખી શાળામાં કોઈ વર્ગની હાજરી ન ભરાઈ હોય તો આપોઆપ "રજા"
+      var declaredHolidays = data.holidays || {};
+      var schoolFilledDays = data.schoolFilledDays || null;
+      var holidayByDay = {};
+      var today0 = new Date(); today0.setHours(0, 0, 0, 0);
+      for (var hd = 1; hd <= daysInMonth; hd++) {
+        var hymd = year + "-" + String(mon).padStart(2, '0') + "-" + String(hd).padStart(2, '0');
+        var hdate = new Date(year, mon - 1, hd);
+        if (declaredHolidays[hymd]) { holidayByDay[hd] = String(declaredHolidays[hymd]); delete filledMap[hymd]; }
+        else if (schoolFilledDays && hdate < today0 && hdate.getDay() !== 0 && !filledMap[hymd] && !schoolFilledDays[hymd]) holidayByDay[hd] = "રજા";
+      }
+      var holidayCount = Object.keys(holidayByDay).length;
       var filledCount = Object.keys(filledMap).length;
       var students = stuSort(data.students || []).map(function(s) {
         var absent = 0, recessAbsent = 0, late = 0, marks = [];
@@ -4090,6 +4223,7 @@
       for (var sd = 1; sd <= daysInMonth; sd++) if (new Date(year, mon - 1, sd).getDay() === 0) sundays++;
       return {
         year: year, mon: mon, daysInMonth: daysInMonth, filledCount: filledCount, sundays: sundays,
+        holidayByDay: holidayByDay, holidayCount: holidayCount,
         students: students, activeCount: active.length, leftCount: leftList.length,
         boys: boyList.length, girls: girlList.length,
         boysShare: active.length ? Number((boyList.length / active.length * 100).toFixed(1)) : 0,
@@ -4137,7 +4271,7 @@
         + "<div class='s'>કુમાર " + st.boys + " (" + st.boysShare + "%) • કન્યા " + st.girls + " (" + st.girlsShare + "%)</div>"
         + "<div class='stu-gender-bar'><i style='width:" + st.boysShare + "%'></i></div></div>"
         + "<div class='stu-kpi teal'><div class='v'>" + st.filledCount + "</div><div class='l'>નામવાર હાજરી ભરાયેલા દિવસ</div>"
-        + "<div class='s'>મહિનાના " + st.daysInMonth + " દિવસ • રવિવાર " + st.sundays
+        + "<div class='s'>મહિનાના " + st.daysInMonth + " દિવસ • રવિવાર " + st.sundays + " • રજા " + (st.holidayCount || 0)
         + (st.lastFilledDay ? " • છેલ્લી હાજરી " + stuDayLabel(st, st.lastFilledDay) : "") + "</div></div>"
         + "<div class='stu-kpi amber'><div class='v'>" + (st.filledCount ? st.avgPerc + "%" : "—") + "</div><div class='l'>સરેરાશ હાજરી</div>"
         + "<div class='s'>કુમાર " + (st.filledCount ? st.avgBoys + "%" : "—") + " • કન્યા " + (st.filledCount ? st.avgGirls + "%" : "—") + "</div></div>"
@@ -4198,6 +4332,7 @@
       var lang = (data && data.lang) || stuLangForGrade(grade);
       var nowD = new Date();
       function stuDayCls(d) {
+        if (st.holidayByDay && st.holidayByDay[d]) return "hol";
         if (st.year === nowD.getFullYear() && st.mon === nowD.getMonth() + 1 && d === nowD.getDate()) return "today";
         if (new Date(st.year, st.mon - 1, d).getDay() === 0) return "sun";
         return "";
@@ -4206,7 +4341,9 @@
         + "<table class='stu-month-table'><thead><tr><th>વ.પ.</th><th>વયપત્રક નં</th><th style='text-align:left;'>" + (lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ") + "</th><th>કુ/ક</th><th>કેટેગરી</th><th>જન્મ તારીખ</th><th>શાળા દાખલ તારીખ</th><th>શાળા છોડ્યા તારીખ</th>";
       for (var d = 1; d <= st.daysInMonth; d++) {
         var dCls = stuDayCls(d);
-        html += "<th" + (dCls ? " class='" + dCls + "'" : "") + ">" + d + "<span class='dow'>" + stuDowShort(st.year, st.mon, d) + "</span></th>";
+        var holName = st.holidayByDay ? st.holidayByDay[d] : "";
+        html += "<th" + (dCls ? " class='" + dCls + "'" : "") + ">" + d + "<span class='dow'>" + stuDowShort(st.year, st.mon, d) + "</span>"
+          + (holName ? "<span class='hol-name'>" + stuEsc(holName) + "</span>" : "") + "</th>";
       }
       html += "<th>કુલ દિવસ</th><th>હાજર</th><th>ગેર</th><th>રિસેસ ગેર</th><th>મોડા</th><th>સરેરાશ હાજરી %</th></tr></thead><tbody>";
       st.students.forEach(function(x, idx) {
@@ -4236,7 +4373,7 @@
           + "<td>" + x.recessAbsent + "</td><td>" + x.late + "</td><td><b>" + x.perc + "</b></td></tr>";
       });
       html += "</tbody></table>";
-      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
+      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: આછા રાખોડી ખાના રજાના છે, રજાનું નામ મથાળામાં ઊભું લખેલું છે. ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
       return html;
     }
     // નામવાર હાજરી સેવ કરતા જ લાઇવ પત્રકમાં આજનો દિવસ તરત દેખાય
@@ -4289,6 +4426,11 @@
         + ".stu-month-table tr.alt td.sun { background:#ffe4e6; }"
         + ".stu-month-table td.today { background:#fefce8; }"
         + ".stu-month-table tr.alt td.today { background:#fef9c3; }"
+        + ".stu-month-table th.hol { background:#eef2f6; color:#334155; vertical-align:top; }"
+        + ".stu-month-table th.hol .dow { color:#64748b; }"
+        + ".stu-month-table td.hol { background:#f7f9fb; }"
+        + ".stu-month-table tr.alt td.hol { background:#eef2f6; }"
+        + ".stu-month-table th .hol-name { display:inline-block; writing-mode:vertical-rl; transform:rotate(180deg); font-size:8.5px; font-weight:800; color:#475569; letter-spacing:.4px; white-space:nowrap; margin-top:3px; }"
         + ".stu-left-badge { background:#fee2e2; color:#b91c1c; font-size:7.5px; font-weight:800; border-radius:8px; padding:0 5px; margin-left:4px; }"
         + ".abs { color:#dc2626; font-weight:900; } .rec { color:#d97706; font-weight:900; } .late { color:#7c3aed; font-weight:900; }"
         + ".stu-sum-wrap { position:static; width:100%; box-sizing:border-box; background:#f8fafc; border:1.5px solid #94a3b8; border-radius:10px; padding:7px 9px; margin:0 0 8px 0; color:#1e293b; }"
@@ -4348,7 +4490,7 @@
         lang === "en" ? "Father's English Name" : "પિતાનું ગુજરાતી નામ",
         lang === "en" ? "Mother's English Name" : "માતાનું ગુજરાતી નામ",
         "સ્થિતિ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"];
-      for (var d = 1; d <= st.daysInMonth; d++) head.push(d + "\n" + stuDowShort(st.year, st.mon, d));
+      for (var d = 1; d <= st.daysInMonth; d++) head.push(d + "\n" + stuDowShort(st.year, st.mon, d) + (st.holidayByDay && st.holidayByDay[d] ? "\n" + st.holidayByDay[d] : ""));
       head.push("કુલ દિવસ", "કુલ હાજર", "ગેરહાજર", "રિસેસ બાદ ગેર", "રિસેસ બાદ મોડા", "સરેરાશ હાજરી %");
       var totalCols = head.length;
       ws.mergeCells(1, 1, 1, totalCols);
@@ -4359,7 +4501,7 @@
       ws.getRow(1).height = 24;
       ws.mergeCells(2, 1, 2, totalCols);
       var subCell = ws.getCell(2, 1);
-      subCell.value = "ચાલુ વિદ્યાર્થી " + st.activeCount + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "") + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ") • નામવાર હાજરી ભરાયેલા દિવસ " + st.filledCount + " • સરેરાશ હાજરી: કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "% • કુલ " + st.avgPerc + "% • ✓ હાજર  ✗ ગેરહાજર  ◐ રિસેસ બાદ ગેર  મો રિસેસ બાદ મોડા";
+      subCell.value = "ચાલુ વિદ્યાર્થી " + st.activeCount + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "") + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ") • નામવાર હાજરી ભરાયેલા દિવસ " + st.filledCount + " • રજા " + (st.holidayCount || 0) + " • સરેરાશ હાજરી: કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "% • કુલ " + st.avgPerc + "% • ✓ હાજર  ✗ ગેરહાજર  ◐ રિસેસ બાદ ગેર  મો રિસેસ બાદ મોડા";
       subCell.font = stuExcelFont(true, true, 10, "FF475569");
       subCell.alignment = { horizontal: "center", vertical: "middle" };
       ws.getRow(2).height = 18;
@@ -4372,12 +4514,13 @@
         var dayNum = isDayCol ? i - 10 : 0;
         var isTodayCol = isDayCol && st.year === nowX.getFullYear() && st.mon === nowX.getMonth() + 1 && dayNum === nowX.getDate();
         var isSunCol = isDayCol && new Date(st.year, st.mon - 1, dayNum).getDay() === 0;
-        c.font = stuExcelFont(typeof h === "string", true, 10, isSunCol && !isTodayCol ? "FF881337" : "FF1E3A5F");
-        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isTodayCol ? "FFFEF08A" : (isSunCol ? "FFFFE4E6" : "FFDBEAFE") } };
-        c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+        var isHolCol = isDayCol && st.holidayByDay && !!st.holidayByDay[dayNum];
+        c.font = stuExcelFont(typeof h === "string", true, 10, isHolCol ? "FF334155" : (isSunCol && !isTodayCol ? "FF881337" : "FF1E3A5F"));
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isHolCol ? "FFEEF2F6" : (isTodayCol ? "FFFEF08A" : (isSunCol ? "FFFFE4E6" : "FFDBEAFE")) } };
+        c.alignment = isHolCol ? { horizontal: "center", vertical: "middle", wrapText: true, textRotation: 90 } : { horizontal: "center", vertical: "middle", wrapText: true };
         c.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
       });
-      headRow.height = 36;
+      headRow.height = st.holidayCount ? 84 : 36;
       var widths = [7, 9, 30, 24, 24, 14, 10, 10, 12, 14, 14];
       for (var d2 = 1; d2 <= st.daysInMonth; d2++) widths.push(5.2);
       widths.push(9, 9, 9, 11, 11, 13);
@@ -4403,7 +4546,8 @@
           c.font = stuExcelFont(gujText, i === 2 || i === totalCols - 1 || i === totalCols - 5, 10,
             v === "✗" ? "FFDC2626" : (v === "◐" ? "FFD97706" : (v === "મો" ? "FF7C3AED" : "FF17263B")));
           var isToday = isDay && st.year === nowX.getFullYear() && st.mon === nowX.getMonth() + 1 && (i - 10) === nowX.getDate();
-          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isToday ? (alt ? "FFFEF9C3" : "FFFEFCE8") : (isSun ? (alt ? "FFFFE4E6" : "FFFFF1F2") : (alt ? "FFEFF6FF" : "FFFFFFFF")) } };
+          var isHol = isDay && st.holidayByDay && !!st.holidayByDay[i - 10];
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isHol ? (alt ? "FFEEF2F6" : "FFF7F9FB") : (isToday ? (alt ? "FFFEF9C3" : "FFFEFCE8") : (isSun ? (alt ? "FFFFE4E6" : "FFFFF1F2") : (alt ? "FFEFF6FF" : "FFFFFFFF"))) } };
           c.alignment = { horizontal: (i >= 2 && i <= 4) ? "left" : "center", vertical: "middle" };
           c.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
           if (i === 8 || i === 9 || i === 10) c.numFmt = "@";
