@@ -363,14 +363,58 @@
     body, button, input, select, textarea, table, th, td, div, span, p, label, h1, h2, h3, h4, b, strong, a, li {
       font-family: 'Roboto', 'Hind Vadodara', sans-serif !important;
     }
-    .stu-month-table { border-collapse:collapse; font-size:11px; white-space:nowrap; }
+    .stu-month-table { border-collapse:collapse; font-size:11px; white-space:nowrap; color:#1e293b; }
     .stu-month-table th, .stu-month-table td { border:1px solid #94a3b8; padding:3px 4px; text-align:center; }
-    .stu-month-table th { background:#1e3a5f; color:#ffffff; font-weight:700; }
+    .stu-month-table th { background:#dbeafe; color:#1e3a5f; font-weight:800; }
+    .stu-month-table th.sun { background:#ffe4e6; color:#881337; }
+    .stu-month-table th.today { background:#fef08a; color:#713f12; }
+    .stu-month-table th .dow { display:block; font-size:9px; font-weight:700; color:#475569; }
+    .stu-month-table th.sun .dow { color:#9f1239; }
+    .stu-month-table th.today .dow { color:#854d0e; }
+    .stu-month-table td { background:#ffffff; }
     .stu-month-table td.nm { text-align:left; font-weight:700; }
     .stu-month-table td.nm .sub { display:block; font-size:9.5px; font-weight:600; color:#64748b; }
-    .stu-month-table tr.alt td { background:#eef2ff; }
-    .stu-month-table td.sun { background:#f1f5f9; color:#94a3b8; }
-    .stu-month-table tr.alt td.sun { background:#dbeafe; }
+    .stu-month-table tr.alt td { background:#eff6ff; }
+    .stu-month-table td.sun { background:#fff1f2; color:#1e293b; }
+    .stu-month-table tr.alt td.sun { background:#ffe4e6; }
+    .stu-month-table td.today { background:#fefce8; }
+    .stu-month-table tr.alt td.today { background:#fef9c3; }
+    .stu-mode-btn { width:auto !important; flex:1; margin:0 !important; padding:9px 10px !important; font-size:13.5px !important; font-weight:800; border-radius:12px !important; background:#f8fafc; color:#475569; box-shadow:none !important; border:2px solid #cbd5e1; }
+    .stu-mode-btn.on-numbers { background:#e0f2fe; color:#075985; border-color:#0284c7; }
+    .stu-mode-btn.on-name { background:#ccfbf1; color:#115e59; border-color:#0d9488; }
+    .stu-sum-wrap { position:sticky; left:0; width:min(828px, calc(100vw - 56px)); box-sizing:border-box; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:16px; padding:12px; margin:0 0 12px 0; color:#1e293b; white-space:normal; }
+    .stu-sum-head { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+    .stu-sum-head .ttl { font-size:15.5px; font-weight:900; color:#1e3a5f; }
+    .stu-sum-head .note { font-size:11.5px; font-weight:700; color:#64748b; }
+    .stu-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(128px, 1fr)); gap:8px; margin-bottom:10px; }
+    .stu-kpi { border:1.5px solid #bfdbfe; background:#eff6ff; border-radius:14px; padding:9px 11px; }
+    .stu-kpi.teal { border-color:#99f6e4; background:#f0fdfa; }
+    .stu-kpi.amber { border-color:#fde68a; background:#fffbeb; }
+    .stu-kpi.rose { border-color:#fecdd3; background:#fff1f2; }
+    .stu-kpi .v { font-size:21px; font-weight:900; line-height:1.15; color:#17263b; }
+    .stu-kpi .l { font-size:12px; font-weight:800; color:#334155; }
+    .stu-kpi .s { font-size:11.5px; font-weight:700; color:#64748b; margin-top:2px; }
+    .stu-gender-bar { display:flex; height:9px; border-radius:99px; overflow:hidden; background:#fce7f3; margin-top:7px; }
+    .stu-gender-bar i { display:block; height:100%; background:#60a5fa; }
+    .stu-sum-grid { display:grid; grid-template-columns:1.18fr .82fr; gap:10px; }
+    @media (max-width:640px) { .stu-sum-grid { grid-template-columns:1fr; } }
+    .stu-sum-card { background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:10px; }
+    .stu-sum-title { font-size:13.5px; font-weight:900; color:#1e3a5f; margin:0 0 8px 0; }
+    .stu-sum-table { border-collapse:collapse; width:100%; font-size:12.5px; white-space:nowrap; }
+    .stu-sum-table th, .stu-sum-table td { border:1px solid #cbd5e1; padding:5px 7px; text-align:center; }
+    .stu-sum-table th { background:#dbeafe; color:#1e3a5f; font-weight:800; }
+    .stu-sum-table td:first-child { text-align:left; font-weight:700; }
+    .stu-sum-table tr.alt td { background:#f8fafc; }
+    .stu-sum-table tr.total td { background:#dbeafe; font-weight:900; color:#1e3a5f; }
+    .stu-sum-table td.zero { color:#94a3b8; }
+    .stu-bar { display:block; height:5px; background:#e2e8f0; border-radius:99px; margin-top:3px; overflow:hidden; min-width:44px; }
+    .stu-bar i { display:block; height:100%; background:#60a5fa; border-radius:99px; }
+    .stu-insight-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-top:10px; }
+    .stu-insight { background:#ffffff; border:1.5px solid #e2e8f0; border-radius:12px; padding:8px 10px; font-size:12px; font-weight:700; color:#475569; }
+    .stu-insight b { display:block; font-size:15px; color:#17263b; margin-top:1px; }
+    .stu-insight.warn { border-color:#fecdd3; background:#fff1f2; }
+    .stu-insight.good { border-color:#bbf7d0; background:#f0fdf4; }
+    .stu-low-list { margin-top:8px; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:12px; padding:8px 10px; font-size:12.5px; font-weight:700; color:#881337; line-height:1.55; }
     .stu-month-table .abs { color:#dc2626; font-weight:900; }
     .stu-month-table .rec { color:#d97706; font-weight:900; }
     .stu-month-table .late { color:#7c3aed; font-weight:900; }
@@ -561,14 +605,14 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
         <select id="stuMonthGrade" style="width:auto; padding:9px; font-size:14px;"></select>
         <input type="month" id="stuMonthInput" style="width:auto; padding:8px; font-size:14px;">
-        <button type="button" onclick="loadStudentMonth()" style="width:auto; margin:0; padding:9px 16px; font-size:14px; background:#2563eb; box-shadow:none;">પત્રક બનાવો</button>
+        <span style="font-size:12.5px; font-weight:800; color:#15803d;">🟢 લાઇવ પત્રક</span>
         <button type="button" onclick="printStudentMonth()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#475569; box-shadow:none;">🖨️ પ્રિન્ટ</button>
         <button type="button" onclick="downloadStudentMonthExcel()" style="width:auto; margin:0; padding:9px 14px; font-size:14px; background:#16a34a; box-shadow:none;">⬇️ Excel</button>
         <span style="font-size:12.5px; font-weight:800; color:#475569;">નામની ભાષા:</span>
         <button type="button" id="stuMonthLangGuBtn" class="stu-lang-btn" onclick="setStudentMonthLang('gu')">ગુજરાતી નામ</button>
         <button type="button" id="stuMonthLangEnBtn" class="stu-lang-btn" onclick="setStudentMonthLang('en')">English Name</button>
       </div>
-      <div style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:8px;">✓ હાજર &nbsp; <span style="color:#dc2626;">✗ ગેરહાજર</span> &nbsp; <span style="color:#d97706;">◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span style="color:#7c3aed;">મો = રિસેસ બાદ મોડા</span> &nbsp; ખાલી = હાજરી ભરાઈ નથી / રજા</div>
+      <div style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:8px;">✓ હાજર &nbsp; <span style="color:#dc2626;">✗ ગેરહાજર</span> &nbsp; <span style="color:#d97706;">◐ રિસેસ બાદ ગેરહાજર</span> &nbsp; <span style="color:#7c3aed;">મો = રિસેસ બાદ મોડા</span> &nbsp; ખાલી = નામવાર હાજરી ભરાઈ નથી / રજા &nbsp; <span style="background:#fef9c3; padding:1px 6px; border-radius:6px;">પીળો ખાનો = આજની તારીખ</span></div>
       <div id="studentMonthWrap" style="overflow:auto; max-height:55vh;"></div>
       <div id="studentMonthMsg" style="text-align:center; font-weight:700; margin-top:8px; font-size:13px;"></div>
     </div>
@@ -943,8 +987,12 @@
 
 
           <div class="section" id="studentAttSection" style="display:none; border:2px solid #0d9488; background:#f0fdfa;">
-            <div class="section-title" style="color:#0f766e;">👥 નામવાર હાજરી <span id="studentAttSummary" style="font-size:13px; color:#475569;"></span></div>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:9px;">
+            <div class="section-title" style="color:#0f766e;">👥 હાજરી પૂરવાની રીત <span id="studentAttSummary" style="font-size:13px; color:#475569;"></span></div>
+            <div style="display:flex; gap:8px; margin-bottom:9px;">
+              <button type="button" id="stuModeNumbersBtn" class="stu-mode-btn" onclick="setStudentAttMode('numbers')">🔢 ફક્ત આંકડા ભરવા છે</button>
+              <button type="button" id="stuModeNameBtn" class="stu-mode-btn" onclick="setStudentAttMode('name')">👥 નામવાર હાજરી પૂરવી છે</button>
+            </div>
+            <div id="stuLangRow" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:9px;">
               <span style="font-size:12.5px; font-weight:800; color:#475569;">નામની ભાષા:</span>
               <button type="button" id="stuLangGuBtn" class="stu-lang-btn" onclick="setStudentLang(document.getElementById('grade').value,'gu')">ગુજરાતી નામ</button>
               <button type="button" id="stuLangEnBtn" class="stu-lang-btn" onclick="setStudentLang(document.getElementById('grade').value,'en')">English Name</button>
@@ -2590,6 +2638,48 @@
       }
     }
 
+    // હાજરી પૂરવાની રીત: "numbers" = ફક્ત આંકડા, "name" = નામવાર. પસંદગી આ મોબાઇલમાં વર્ગવાર યાદ રહે છે.
+    function stuAttMode(grade) {
+      try {
+        var saved = localStorage.getItem('stuAttMode_' + activeDiseCode + '_' + grade);
+        if (saved === "numbers" || saved === "name") return saved;
+      } catch(e) {}
+      return "name";
+    }
+    function stuPaintModeBtns(grade) {
+      var mode = stuAttMode(grade);
+      var nb = document.getElementById('stuModeNumbersBtn');
+      var mb = document.getElementById('stuModeNameBtn');
+      if (nb) nb.classList.toggle('on-numbers', mode === "numbers");
+      if (mb) mb.classList.toggle('on-name', mode === "name");
+      var langRow = document.getElementById('stuLangRow');
+      if (langRow) langRow.style.display = mode === "name" ? 'flex' : 'none';
+    }
+    function setStudentAttMode(mode) {
+      var grade = document.getElementById('grade').value;
+      if (!grade || grade.indexOf("કુલ") > -1) return;
+      try { localStorage.setItem('stuAttMode_' + activeDiseCode + '_' + grade, mode); } catch(e) {}
+      renderStudentAttendance(grade);
+    }
+    function stuEnsureGradeCache(grade) {
+      if (studentGradeCache[grade]) return;
+      studentGradeCache[grade] = { loading: true, students: [], absent: {}, wa: {} };
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            studentGradeCache[grade] = { students: stuSort(res.students || []), absent: res.todayAbsent || {}, wa: res.waToday || {}, lang: res.lang || stuLangForGrade(grade) };
+          } else {
+            studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
+          }
+          if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
+        })
+        .withFailureHandler(function() {
+          studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
+          if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
+        })
+        .getStudentGradeData(activeDiseCode, grade);
+    }
+
     function renderStudentAttendance(grade) {
       var panel = document.getElementById('studentAttSection');
       if (!panel) return;
@@ -2597,26 +2687,22 @@
       panel.style.display = 'block';
       var listEl = document.getElementById('studentAttList');
       var sumEl = document.getElementById('studentAttSummary');
-      var cache = studentGradeCache[grade];
+      stuPaintModeBtns(grade);
 
+      // 🔢 ફક્ત આંકડા: નામવાર યાદી નહીં ખુલે, નીચે સંખ્યા જાતે ભરવાની રહેશે
+      if (stuAttMode(grade) === "numbers") {
+        sumEl.innerText = "(ફક્ત આંકડા)";
+        listEl.innerHTML = "<div style='background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:12px; padding:10px 12px; font-size:13.5px; font-weight:700; color:#075985;'>🔢 તમે ફક્ત આંકડા ભરવાની રીત પસંદ કરી છે. નીચે <b>રજિસ્ટર સંખ્યા</b> અને <b>હાજર સંખ્યા</b> અગાઉની જેમ જાતે ભરી દો, નામવાર હાજરી પૂરવાની જરૂર નથી.<br><span style='font-weight:600; color:#475569;'>નામવાર પૂરવી હોય તો ઉપર 👥 વાળું બટન દબાવો. આ પસંદગી આ વર્ગ માટે યાદ રહેશે.</span></div>";
+        stuUnlockCounts();
+        stuEnsureGradeCache(grade);
+        return;
+      }
+
+      var cache = studentGradeCache[grade];
       if (!cache) {
-        studentGradeCache[grade] = { loading: true, students: [], absent: {}, wa: {} };
         listEl.innerHTML = "<p style='font-weight:700; color:#0f766e; margin:6px 0;'>⏳ વિદ્યાર્થી યાદી લોડ થઈ રહી છે...</p>";
         sumEl.innerText = "";
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (res && res.success) {
-              studentGradeCache[grade] = { students: stuSort(res.students || []), absent: res.todayAbsent || {}, wa: res.waToday || {}, lang: res.lang || stuLangForGrade(grade) };
-            } else {
-              studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
-            }
-            if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
-          })
-          .withFailureHandler(function() {
-            studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
-            if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
-          })
-          .getStudentGradeData(activeDiseCode, grade);
+        stuEnsureGradeCache(grade);
         return;
       }
       if (cache.loading) return;
@@ -2707,6 +2793,7 @@
       renderStudentAttendance(grade);
     }
     function collectStudentAbsent(grade) {
+      if (stuAttMode(grade) === "numbers") return null;
       var cache = studentGradeCache[grade];
       if (!cache || cache.error || cache.loading || !cache.students.length) return null;
       var out = {};
@@ -3720,6 +3807,10 @@
     }
 
     // ---------- વિદ્યાર્થીવાર માસિક હાજરી પત્રક ----------
+    var stuMonthReqSeq = 0;
+    function stuDowShort(year, mon, d) {
+      return ["રવિ", "સોમ", "મંગળ", "બુધ", "ગુરુ", "શુક્ર", "શનિ"][new Date(year, mon - 1, d).getDay()];
+    }
     function openStudentMonthModal() {
       var grades = currentSchoolGradesOnly || [];
       document.getElementById('stuMonthGrade').innerHTML = grades.map(function(g) {
@@ -3730,20 +3821,23 @@
       var now = new Date();
       document.getElementById('stuMonthInput').value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0');
       document.getElementById('studentMonthMsg').innerHTML = "";
-      document.getElementById('studentMonthWrap').innerHTML = "";
       document.getElementById('studentMonthModal').style.display = 'flex';
       stuPaintLangBtns(document.getElementById('stuMonthGrade').value);
-      document.getElementById('stuMonthGrade').onchange = function() { stuPaintLangBtns(this.value); };
+      document.getElementById('stuMonthGrade').onchange = function() { stuPaintLangBtns(this.value); loadStudentMonth(); };
+      document.getElementById('stuMonthInput').onchange = function() { loadStudentMonth(); };
+      loadStudentMonth();
     }
     function closeStudentMonthModal() { document.getElementById('studentMonthModal').style.display = 'none'; }
     function loadStudentMonth() {
       var grade = document.getElementById('stuMonthGrade').value;
       var month = document.getElementById('stuMonthInput').value;
-      if (!grade || !month) return alert("વર્ગ અને મહિનો પસંદ કરો.");
       var wrap = document.getElementById('studentMonthWrap');
-      wrap.innerHTML = "<p style='font-weight:700;'>⏳ પત્રક બની રહ્યું છે...</p>";
+      if (!grade || !month) { wrap.innerHTML = "<p style='font-weight:700; color:#b45309;'>વર્ગ અને મહિનો પસંદ કરો.</p>"; return; }
+      var seq = ++stuMonthReqSeq;
+      wrap.innerHTML = "<p style='font-weight:700; color:#15803d;'>⏳ લાઇવ પત્રક લોડ થઈ રહ્યું છે...</p>";
       google.script.run
         .withSuccessHandler(function(res) {
+          if (seq !== stuMonthReqSeq) return;
           if (res && res.success) {
             if (!studentGradeCache[grade]) studentGradeCache[grade] = { students: res.students || [], absent: {}, wa: {} };
             if (res.lang) studentGradeCache[grade].lang = res.lang;
@@ -3758,6 +3852,7 @@
           }
         })
         .withFailureHandler(function(err) {
+          if (seq !== stuMonthReqSeq) return;
           wrap.innerHTML = "";
           document.getElementById('studentMonthMsg').innerHTML = "<span style='color:#dc2626;'>સર્વર એરર: " + stuEsc(err.message) + "</span>";
         })
@@ -3773,12 +3868,19 @@
       var parts = month.split("-");
       var year = parseInt(parts[0], 10), mon = parseInt(parts[1], 10);
       var daysInMonth = new Date(year, mon, 0).getDate();
-      var filledCount = Object.keys(data.filledDays || {}).length;
+      // ફક્ત નામવાર હાજરી ભરાયેલા દિવસ જ ગણાય. ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહેશે.
+      var filledMap = {};
+      Object.keys(data.attendance || {}).forEach(function(ymd) {
+        if (ymd.indexOf(month) !== 0) return;
+        var absentObj = (data.attendance || {})[ymd] || {};
+        if (Object.keys(absentObj).length || (data.filledDays && data.filledDays[ymd])) filledMap[ymd] = true;
+      });
+      var filledCount = Object.keys(filledMap).length;
       var students = stuSort(data.students || []).map(function(s) {
         var absent = 0, recessAbsent = 0, late = 0, marks = [];
         for (var d = 1; d <= daysInMonth; d++) {
           var ymd = year + "-" + String(mon).padStart(2, '0') + "-" + String(d).padStart(2, '0');
-          if (data.filledDays && data.filledDays[ymd]) {
+          if (filledMap[ymd]) {
             var status = (data.attendance[ymd] || {})[s.id] || "P";
             if (status === "A") absent++;
             else if (status === "RA") recessAbsent++;
@@ -3794,34 +3896,192 @@
         };
       });
       var active = students.filter(function(x) { return !x.s.left; });
+      var leftList = students.filter(function(x) { return x.s.left; });
       var boyList = active.filter(function(x) { return x.s.gender !== "કન્યા"; });
       var girlList = active.filter(function(x) { return x.s.gender === "કન્યા"; });
       function avgOf(list) {
         return list.length ? Number((list.reduce(function(a, x) { return a + x.perc; }, 0) / list.length).toFixed(1)) : 0;
       }
+      function genderCounts(list) {
+        var g = list.filter(function(x) { return x.s.gender === "કન્યા"; }).length;
+        return { boys: list.length - g, girls: g, total: list.length };
+      }
+      function dateInMonth(v) {
+        var m = String(v || "").trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+        if (m) return Number(m[2]) === mon && Number(m[3]) === year;
+        m = String(v || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        return !!m && Number(m[2]) === mon && Number(m[1]) === year;
+      }
+      // જાતિ/કેટેગરીવાર સંખ્યા (ચાલુ વિદ્યાર્થીઓની)
+      var catLabels = { "General": "General (સામાન્ય)", "OBC": "OBC (બક્ષીપંચ)", "SC": "SC (અનુસૂચિત જાતિ)", "ST": "ST (અનુસૂચિત જનજાતિ)", "EWS": "EWS", "": "નોંધાયેલ નથી" };
+      var catOrder = ["General", "OBC", "SC", "ST", "EWS"];
+      var catMap = {};
+      active.forEach(function(x) {
+        var key = stuCategoryNorm(x.s.caste) || "";
+        if (!catMap[key]) catMap[key] = [];
+        catMap[key].push(x);
+      });
+      var otherCats = Object.keys(catMap).filter(function(k) { return catOrder.indexOf(k) === -1 && k !== ""; }).sort();
+      var categories = catOrder.concat(otherCats).concat(catMap[""] ? [""] : []).map(function(key) {
+        var list = catMap[key] || [];
+        var gc = genderCounts(list);
+        return {
+          key: key, label: catLabels[key] || key,
+          boys: gc.boys, girls: gc.girls, total: gc.total,
+          share: active.length ? Number((gc.total / active.length * 100).toFixed(1)) : 0,
+          avg: avgOf(list)
+        };
+      });
+      // મહિનાની હિલચાલ અને હાજરી વિશ્લેષણ
+      var newList = students.filter(function(x) { return dateInMonth(x.s.admissionDate); });
+      var leftMonthList = students.filter(function(x) { return dateInMonth(x.s.leftDate); });
+      function sumOf(list, field) { return list.reduce(function(a, x) { return a + x[field]; }, 0); }
+      var dayStats = [];
+      for (var dd = 1; dd <= daysInMonth; dd++) {
+        var ymd2 = year + "-" + String(mon).padStart(2, '0') + "-" + String(dd).padStart(2, '0');
+        if (!filledMap[ymd2]) continue;
+        var absentThatDay = active.filter(function(x) { return x.marks[dd - 1] === "A"; }).length;
+        dayStats.push({
+          day: dd, ymd: ymd2, absent: absentThatDay,
+          present: active.length - absentThatDay,
+          perc: active.length ? Number(((active.length - absentThatDay) / active.length * 100).toFixed(1)) : 0
+        });
+      }
+      var bestDay = null, worstDay = null;
+      dayStats.forEach(function(ds) {
+        if (!bestDay || ds.perc > bestDay.perc) bestDay = ds;
+        if (!worstDay || ds.perc < worstDay.perc) worstDay = ds;
+      });
+      var sundays = 0;
+      for (var sd = 1; sd <= daysInMonth; sd++) if (new Date(year, mon - 1, sd).getDay() === 0) sundays++;
       return {
-        year: year, mon: mon, daysInMonth: daysInMonth, filledCount: filledCount,
-        students: students, activeCount: active.length, leftCount: students.length - active.length,
+        year: year, mon: mon, daysInMonth: daysInMonth, filledCount: filledCount, sundays: sundays,
+        students: students, activeCount: active.length, leftCount: leftList.length,
         boys: boyList.length, girls: girlList.length,
-        avgBoys: avgOf(boyList), avgGirls: avgOf(girlList), avgPerc: avgOf(active)
+        boysShare: active.length ? Number((boyList.length / active.length * 100).toFixed(1)) : 0,
+        girlsShare: active.length ? Number((girlList.length / active.length * 100).toFixed(1)) : 0,
+        avgBoys: avgOf(boyList), avgGirls: avgOf(girlList), avgPerc: avgOf(active),
+        categories: categories,
+        movement: {
+          active: genderCounts(active),
+          newAdmissions: genderCounts(newList),
+          leftInMonth: genderCounts(leftMonthList),
+          leftTotal: genderCounts(leftList)
+        },
+        totals: {
+          presentDays: sumOf(active, "present"), absentDays: sumOf(active, "absent"),
+          recessAbsent: sumOf(active, "recessAbsent"), late: sumOf(active, "late")
+        },
+        bands: {
+          full: filledCount ? active.filter(function(x) { return x.perc >= 100; }).length : 0,
+          ge90: filledCount ? active.filter(function(x) { return x.perc >= 90; }).length : 0,
+          mid: filledCount ? active.filter(function(x) { return x.perc >= 75 && x.perc < 90; }).length : 0,
+          low: filledCount ? active.filter(function(x) { return x.perc < 75; }).length : 0
+        },
+        lowStudents: filledCount ? active.filter(function(x) { return x.perc < 75; })
+          .sort(function(a, b) { return a.perc - b.perc; })
+          .map(function(x) { return { s: x.s, perc: x.perc, absent: x.absent }; }) : [],
+        bestDay: bestDay, worstDay: worstDay,
+        firstFilledDay: dayStats.length ? dayStats[0] : null,
+        lastFilledDay: dayStats.length ? dayStats[dayStats.length - 1] : null
       };
+    }
+    function stuMonthName(mon) {
+      return ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"][mon - 1] || "";
+    }
+    function stuDayLabel(st, ds) {
+      if (!ds) return "—";
+      return String(ds.day).padStart(2, '0') + "/" + String(st.mon).padStart(2, '0') + " (" + stuDowShort(st.year, st.mon, ds.day) + ")";
+    }
+    function buildStudentMonthSummary(grade, st, lang) {
+      function num(v) { return v ? String(v) : "<span class='zero'>0</span>"; }
+      var html = "<div class='stu-sum-wrap'>";
+      html += "<div class='stu-sum-head'><span class='ttl'>📊 વર્ગ સારાંશ — " + stuEsc(grade) + " • " + stuMonthName(st.mon) + " " + st.year + "</span>"
+        + "<span class='note'>સંખ્યા ચાલુ વિદ્યાર્થીઓની છે, છોડી ગયેલા અલગ બતાવ્યા છે</span></div>";
+      html += "<div class='stu-kpi-grid'>"
+        + "<div class='stu-kpi'><div class='v'>" + st.activeCount + "</div><div class='l'>ચાલુ વિદ્યાર્થી</div>"
+        + "<div class='s'>કુમાર " + st.boys + " (" + st.boysShare + "%) • કન્યા " + st.girls + " (" + st.girlsShare + "%)</div>"
+        + "<div class='stu-gender-bar'><i style='width:" + st.boysShare + "%'></i></div></div>"
+        + "<div class='stu-kpi teal'><div class='v'>" + st.filledCount + "</div><div class='l'>નામવાર હાજરી ભરાયેલા દિવસ</div>"
+        + "<div class='s'>મહિનાના " + st.daysInMonth + " દિવસ • રવિવાર " + st.sundays
+        + (st.lastFilledDay ? " • છેલ્લી હાજરી " + stuDayLabel(st, st.lastFilledDay) : "") + "</div></div>"
+        + "<div class='stu-kpi amber'><div class='v'>" + (st.filledCount ? st.avgPerc + "%" : "—") + "</div><div class='l'>સરેરાશ હાજરી</div>"
+        + "<div class='s'>કુમાર " + (st.filledCount ? st.avgBoys + "%" : "—") + " • કન્યા " + (st.filledCount ? st.avgGirls + "%" : "—") + "</div></div>"
+        + "<div class='stu-kpi rose'><div class='v'>" + st.totals.absentDays + "</div><div class='l'>કુલ ગેરહાજર દિવસ</div>"
+        + "<div class='s'>હાજર દિવસ " + st.totals.presentDays + " • રિસેસ ગેર " + st.totals.recessAbsent + " • મોડા " + st.totals.late + "</div></div>"
+        + "</div>";
+      html += "<div class='stu-sum-grid'>";
+      // જાતિ/કેટેગરીવાર ટેબલ
+      html += "<div class='stu-sum-card'><p class='stu-sum-title'>🧑‍🤝‍🧑 જાતિ / કેટેગરીવાર સંખ્યા</p>"
+        + "<table class='stu-sum-table'><thead><tr><th style='text-align:left;'>જાતિ / કેટેગરી</th><th>કુમાર</th><th>કન્યા</th><th>કુલ</th><th>પ્રમાણ</th><th>સરેરાશ હાજરી</th></tr></thead><tbody>";
+      st.categories.forEach(function(c, i) {
+        html += "<tr" + (i % 2 === 1 ? " class='alt'" : "") + "><td>" + stuEsc(c.label) + "</td>"
+          + "<td>" + num(c.boys) + "</td><td>" + num(c.girls) + "</td><td><b>" + c.total + "</b></td>"
+          + "<td>" + c.share + "%<span class='stu-bar'><i style='width:" + c.share + "%'></i></span></td>"
+          + "<td>" + (st.filledCount && c.total ? c.avg + "%" : "—") + "</td></tr>";
+      });
+      html += "<tr class='total'><td>કુલ</td><td>" + st.boys + "</td><td>" + st.girls + "</td><td>" + st.activeCount + "</td>"
+        + "<td>" + (st.activeCount ? "100%" : "—") + "</td><td>" + (st.filledCount ? st.avgPerc + "%" : "—") + "</td></tr>";
+      html += "</tbody></table></div>";
+      // કુમાર-કન્યા અને મહિનાની હિલચાલ
+      var mv = st.movement;
+      function mvRow(label, gc, cls) {
+        return "<tr" + (cls ? " class='" + cls + "'" : "") + "><td>" + label + "</td><td>" + num(gc.boys) + "</td><td>" + num(gc.girls) + "</td><td><b>" + gc.total + "</b></td></tr>";
+      }
+      html += "<div class='stu-sum-card'><p class='stu-sum-title'>👦👧 કુમાર-કન્યા અને મહિનાની હિલચાલ</p>"
+        + "<table class='stu-sum-table'><thead><tr><th style='text-align:left;'>વિગત</th><th>કુમાર</th><th>કન્યા</th><th>કુલ</th></tr></thead><tbody>"
+        + mvRow("ચાલુ વિદ્યાર્થી", mv.active, "total")
+        + mvRow("આ મહિનામાં નવા દાખલ", mv.newAdmissions, "alt")
+        + mvRow("આ મહિનામાં શાળા છોડી ગયેલા", mv.leftInMonth, "")
+        + mvRow("યાદીમાં કુલ છોડી ગયેલા", mv.leftTotal, "alt")
+        + "</tbody></table>"
+        + "<p style='font-size:11.5px; font-weight:700; color:#64748b; margin:8px 0 0 0;'>નવા દાખલ અને છોડી ગયેલા, વિદ્યાર્થીની દાખલ / છોડ્યા તારીખ પરથી ગણાય છે.</p></div>";
+      html += "</div>";
+      // હાજરી વિશ્લેષણ
+      if (st.filledCount) {
+        html += "<div class='stu-insight-grid'>"
+          + "<div class='stu-insight good'>100% હાજરી વાળા<b>" + st.bands.full + " વિદ્યાર્થી</b></div>"
+          + "<div class='stu-insight good'>90% કે તેથી વધુ હાજરી<b>" + st.bands.ge90 + " વિદ્યાર્થી</b></div>"
+          + "<div class='stu-insight'>75%થી 90% વચ્ચે હાજરી<b>" + st.bands.mid + " વિદ્યાર્થી</b></div>"
+          + "<div class='stu-insight" + (st.bands.low ? " warn" : "") + "'>75%થી ઓછી હાજરી (ધ્યાન આપવું)<b>" + st.bands.low + " વિદ્યાર્થી</b></div>"
+          + "<div class='stu-insight'>સૌથી વધુ હાજરીનો દિવસ<b>" + stuDayLabel(st, st.bestDay) + " • " + (st.bestDay ? st.bestDay.perc : 0) + "%</b></div>"
+          + "<div class='stu-insight'>સૌથી ઓછી હાજરીનો દિવસ<b>" + stuDayLabel(st, st.worstDay) + " • " + (st.worstDay ? st.worstDay.perc : 0) + "%</b></div>"
+          + "</div>";
+        if (st.lowStudents && st.lowStudents.length) {
+          html += "<div class='stu-low-list'>⚠️ ધ્યાન આપવા જેવા વિદ્યાર્થી (75%થી ઓછી હાજરી): "
+            + st.lowStudents.map(function(x) {
+                return stuEsc(stuDisplayName(x.s, lang)) + " " + x.perc + "% (ગેર " + x.absent + ")";
+              }).join(" • ") + "</div>";
+        }
+      } else {
+        html += "<div class='stu-insight-grid'><div class='stu-insight warn'>આ મહિનામાં નામવાર હાજરી ભરાઈ નથી<b>હાજરી વિશ્લેષણ માટે નામવાર હાજરી ભરવી પડશે</b></div></div>";
+      }
+      html += "</div>";
+      return html;
     }
     function buildStudentMonthTable(grade, month, data) {
       var st = stuMonthStats(grade, month, data);
       var lang = (data && data.lang) || stuLangForGrade(grade);
-      var html = "<table class='stu-month-table'><thead><tr><th>વ.પ.</th><th>વયપત્રક નં</th><th style='text-align:left;'>" + (lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ") + "</th><th>કુ/ક</th><th>કેટેગરી</th><th>જન્મ તારીખ</th><th>શાળા દાખલ તારીખ</th><th>શાળા છોડ્યા તારીખ</th>";
+      var nowD = new Date();
+      function stuDayCls(d) {
+        if (st.year === nowD.getFullYear() && st.mon === nowD.getMonth() + 1 && d === nowD.getDate()) return "today";
+        if (new Date(st.year, st.mon - 1, d).getDay() === 0) return "sun";
+        return "";
+      }
+      var html = buildStudentMonthSummary(grade, st, lang)
+        + "<table class='stu-month-table'><thead><tr><th>વ.પ.</th><th>વયપત્રક નં</th><th style='text-align:left;'>" + (lang === "en" ? "Student's English Name" : "વિદ્યાર્થીનું ગુજરાતી નામ") + "</th><th>કુ/ક</th><th>કેટેગરી</th><th>જન્મ તારીખ</th><th>શાળા દાખલ તારીખ</th><th>શાળા છોડ્યા તારીખ</th>";
       for (var d = 1; d <= st.daysInMonth; d++) {
-        var isSun = new Date(st.year, st.mon - 1, d).getDay() === 0;
-        html += "<th" + (isSun ? " class='sun'" : "") + ">" + d + "</th>";
+        var dCls = stuDayCls(d);
+        html += "<th" + (dCls ? " class='" + dCls + "'" : "") + ">" + d + "<span class='dow'>" + stuDowShort(st.year, st.mon, d) + "</span></th>";
       }
       html += "<th>કુલ દિવસ</th><th>હાજર</th><th>ગેર</th><th>રિસેસ ગેર</th><th>મોડા</th><th>સરેરાશ હાજરી %</th></tr></thead><tbody>";
       st.students.forEach(function(x, idx) {
         var s = x.s;
         var cells = "";
         for (var d = 1; d <= st.daysInMonth; d++) {
-          var isSun = new Date(st.year, st.mon - 1, d).getDay() === 0;
+          var cCls = stuDayCls(d);
           var mark = x.marks[d - 1];
-          cells += "<td" + (isSun ? " class='sun'" : "") + ">" + (mark ? stuMonthSymbol(mark) : "") + "</td>";
+          cells += "<td" + (cCls ? " class='" + cCls + "'" : "") + ">" + (mark ? stuMonthSymbol(mark) : "") + "</td>";
         }
         var father = lang === "en" ? (stuFatherEn(s) || stuFatherGu(s)) : (stuFatherGu(s) || stuFatherEn(s));
         var mother = lang === "en" ? (stuMotherEn(s) || stuMotherGu(s)) : (stuMotherGu(s) || stuMotherEn(s));
@@ -3842,15 +4102,27 @@
           + "<td>" + x.recessAbsent + "</td><td>" + x.late + "</td><td><b>" + x.perc + "</b></td></tr>";
       });
       html += "</tbody></table>";
-      html += "<p style='font-size:12.5px; font-weight:700; color:#475569;'>"
-        + stuEsc(grade) + " • ચાલુ વિદ્યાર્થી " + st.activeCount + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ")"
-        + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "")
-        + " • આ મહિનામાં હાજરી " + st.filledCount + " દિવસ ભરાઈ છે"
-        + "<br><b>સરેરાશ હાજરી: કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "% • કુલ " + st.avgPerc + "%</b></p>";
+      html += "<p style='font-size:12px; font-weight:700; color:#64748b;'>નોંધ: ફક્ત આંકડા ભરેલા દિવસે ખાનું ખાલી રહે છે. સરેરાશ હાજરી % = હાજર દિવસ ÷ નામવાર હાજરી ભરાયેલા દિવસ × 100.</p>";
       return html;
     }
+    // નામવાર હાજરી સેવ કરતા જ લાઇવ પત્રકમાં આજનો દિવસ તરત દેખાય
+    function stuMonthLiveUpdate(grade, absentObj) {
+      if (!lastStudentMonth || lastStudentMonth.grade !== grade || !absentObj) return;
+      var now = new Date();
+      var month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0');
+      if (lastStudentMonth.month !== month) return;
+      var ymd = month + "-" + String(now.getDate()).padStart(2, '0');
+      if (!lastStudentMonth.data.attendance) lastStudentMonth.data.attendance = {};
+      if (!lastStudentMonth.data.filledDays) lastStudentMonth.data.filledDays = {};
+      lastStudentMonth.data.attendance[ymd] = absentObj;
+      lastStudentMonth.data.filledDays[ymd] = true;
+      var modal = document.getElementById('studentMonthModal');
+      if (modal && modal.style.display === 'flex') {
+        document.getElementById('studentMonthWrap').innerHTML = buildStudentMonthTable(grade, month, lastStudentMonth.data);
+      }
+    }
     function printStudentMonth() {
-      if (!lastStudentMonth) return alert("પહેલા પત્રક બનાવો.");
+      if (!lastStudentMonth) return alert("લાઇવ પત્રક લોડ થઈ રહ્યું છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
       var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
       var parts = lastStudentMonth.month.split("-");
       var monthNames = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"];
@@ -3864,15 +4136,47 @@
         + "@page { size: A4 landscape; margin: 7mm; }"
         + "* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; font-family: 'Roboto', 'Hind Vadodara', sans-serif; }"
         + "body { margin:0; } h3 { text-align:center; margin:0 0 6px 0; font-size:15px; }"
-        + ".stu-month-table { border-collapse:collapse; font-size:9px; width:100%; white-space:nowrap; }"
+        + ".stu-month-table { border-collapse:collapse; font-size:9px; width:100%; white-space:nowrap; color:#1e293b; }"
         + ".stu-month-table th, .stu-month-table td { border:1px solid #64748b; padding:2px 2.5px; text-align:center; }"
-        + ".stu-month-table th { background:#1e3a5f; color:#ffffff; }"
+        + ".stu-month-table th { background:#dbeafe; color:#1e3a5f; }"
+        + ".stu-month-table th.sun { background:#ffe4e6; color:#881337; }"
+        + ".stu-month-table th.today { background:#fef08a; color:#713f12; }"
+        + ".stu-month-table th .dow { display:block; font-size:7.5px; font-weight:700; color:#475569; }"
+        + ".stu-month-table th.sun .dow { color:#9f1239; }"
+        + ".stu-month-table th.today .dow { color:#854d0e; }"
+        + ".stu-month-table td { background:#ffffff; }"
         + ".stu-month-table td.nm { text-align:left; font-weight:700; white-space:normal; min-width:105px; }"
         + ".stu-month-table td.nm .sub { display:block; font-size:7.5px; font-weight:600; color:#475569; }"
-        + ".stu-month-table tr.alt td { background:#eef2ff; }"
-        + ".stu-month-table td.sun { background:#f1f5f9; color:#94a3b8; }"
-        + ".stu-month-table tr.alt td.sun { background:#dbeafe; }"
+        + ".stu-month-table tr.alt td { background:#eff6ff; }"
+        + ".stu-month-table td.sun { background:#fff1f2; color:#1e293b; }"
+        + ".stu-month-table tr.alt td.sun { background:#ffe4e6; }"
+        + ".stu-month-table td.today { background:#fefce8; }"
+        + ".stu-month-table tr.alt td.today { background:#fef9c3; }"
+        + ".stu-left-badge { background:#fee2e2; color:#b91c1c; font-size:7.5px; font-weight:800; border-radius:8px; padding:0 5px; margin-left:4px; }"
         + ".abs { color:#dc2626; font-weight:900; } .rec { color:#d97706; font-weight:900; } .late { color:#7c3aed; font-weight:900; }"
+        + ".stu-sum-wrap { position:static; width:100%; box-sizing:border-box; background:#f8fafc; border:1.5px solid #94a3b8; border-radius:10px; padding:7px 9px; margin:0 0 8px 0; color:#1e293b; }"
+        + ".stu-sum-head { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; }"
+        + ".stu-sum-head .ttl { font-size:12px; font-weight:900; color:#1e3a5f; }"
+        + ".stu-sum-head .note { font-size:8.5px; font-weight:700; color:#475569; }"
+        + ".stu-kpi-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:7px; }"
+        + ".stu-kpi { border:1.5px solid #bfdbfe; background:#eff6ff; border-radius:9px; padding:5px 8px; }"
+        + ".stu-kpi.teal { border-color:#99f6e4; background:#f0fdfa; } .stu-kpi.amber { border-color:#fde68a; background:#fffbeb; } .stu-kpi.rose { border-color:#fecdd3; background:#fff1f2; }"
+        + ".stu-kpi .v { font-size:15px; font-weight:900; line-height:1.1; } .stu-kpi .l { font-size:9px; font-weight:800; } .stu-kpi .s { font-size:8.5px; font-weight:700; color:#475569; }"
+        + ".stu-gender-bar { display:flex; height:6px; border-radius:99px; overflow:hidden; background:#fce7f3; margin-top:4px; } .stu-gender-bar i { display:block; height:100%; background:#60a5fa; }"
+        + ".stu-sum-grid { display:grid; grid-template-columns:1.18fr .82fr; gap:8px; }"
+        + ".stu-sum-card { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:9px; padding:6px 8px; }"
+        + ".stu-sum-title { font-size:10.5px; font-weight:900; color:#1e3a5f; margin:0 0 5px 0; }"
+        + ".stu-sum-table { border-collapse:collapse; width:100%; font-size:9.5px; white-space:nowrap; }"
+        + ".stu-sum-table th, .stu-sum-table td { border:1px solid #94a3b8; padding:2.5px 5px; text-align:center; }"
+        + ".stu-sum-table th { background:#dbeafe; color:#1e3a5f; } .stu-sum-table td:first-child { text-align:left; font-weight:700; }"
+        + ".stu-sum-table tr.alt td { background:#f8fafc; } .stu-sum-table tr.total td { background:#dbeafe; font-weight:900; color:#1e3a5f; }"
+        + ".stu-sum-table td.zero, .stu-sum-table .zero { color:#94a3b8; }"
+        + ".stu-bar { display:block; height:4px; background:#e2e8f0; border-radius:99px; margin-top:2px; overflow:hidden; } .stu-bar i { display:block; height:100%; background:#60a5fa; }"
+        + ".stu-insight-grid { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-top:7px; }"
+        + ".stu-insight { background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:5px 7px; font-size:8.5px; font-weight:700; color:#475569; }"
+        + ".stu-insight b { display:block; font-size:10.5px; color:#17263b; }"
+        + ".stu-insight.warn { border-color:#fecdd3; background:#fff1f2; } .stu-insight.good { border-color:#bbf7d0; background:#f0fdf4; }"
+        + ".stu-low-list { margin-top:6px; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:8px; padding:5px 8px; font-size:9.5px; font-weight:700; color:#881337; line-height:1.5; }"
         + ".sig { display:flex; justify-content:space-between; margin-top:22px; font-size:11px; font-weight:700; }"
         + "</style></head><body><h3>" + stuEsc(title) + "</h3>"
         + buildStudentMonthTable(lastStudentMonth.grade, lastStudentMonth.month, lastStudentMonth.data)
@@ -3890,7 +4194,7 @@
       return { name: isText ? "Hind Vadodara" : "Roboto", bold: !!bold, size: size || 10, color: { argb: color || "FF17263B" } };
     }
     function downloadStudentMonthExcel() {
-      if (!lastStudentMonth) return alert("પહેલા પત્રક બનાવો.");
+      if (!lastStudentMonth) return alert("લાઇવ પત્રક લોડ થઈ રહ્યું છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
       var grade = lastStudentMonth.grade, month = lastStudentMonth.month, data = lastStudentMonth.data;
       var st = stuMonthStats(grade, month, data);
       var school = document.getElementById('appSchoolTitle').innerText || "શાળા";
@@ -3901,7 +4205,7 @@
       var wb = new ExcelJS.Workbook();
       var ws = wb.addWorksheet("હાજરી પત્રક");
       var head = ["વ.પ. નં", "વયપત્રક નં", "વિદ્યાર્થીનું ગુજરાતી નામ", "વિદ્યાર્થીનું અંગ્રેજી નામ", "પિતાનું ગુજરાતી નામ", "પિતાનું અંગ્રેજી નામ", "માતાનું ગુજરાતી નામ", "માતાનું અંગ્રેજી નામ", "સ્થિતિ", "કુમાર/કન્યા", "કેટેગરી", "જન્મ તારીખ", "શાળા દાખલ તારીખ", "શાળા છોડ્યા તારીખ"];
-      for (var d = 1; d <= st.daysInMonth; d++) head.push(d);
+      for (var d = 1; d <= st.daysInMonth; d++) head.push(d + "\n" + stuDowShort(st.year, st.mon, d));
       head.push("કુલ દિવસ", "કુલ હાજર", "ગેરહાજર", "રિસેસ બાદ ગેર", "રિસેસ બાદ મોડા", "સરેરાશ હાજરી %");
       var totalCols = head.length;
       ws.mergeCells(1, 1, 1, totalCols);
@@ -3912,22 +4216,27 @@
       ws.getRow(1).height = 24;
       ws.mergeCells(2, 1, 2, totalCols);
       var subCell = ws.getCell(2, 1);
-      subCell.value = "ચાલુ વિદ્યાર્થી " + st.activeCount + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "") + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ") • હાજરી ભરાયેલા દિવસ " + st.filledCount + " • સરેરાશ હાજરી: કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "% • કુલ " + st.avgPerc + "% • ✓ હાજર  ✗ ગેરહાજર  ◐ રિસેસ બાદ ગેર  મો રિસેસ બાદ મોડા";
+      subCell.value = "ચાલુ વિદ્યાર્થી " + st.activeCount + (st.leftCount ? " • શાળા છોડી ગયેલા " + st.leftCount : "") + " (કુમાર " + st.boys + " • કન્યા " + st.girls + ") • નામવાર હાજરી ભરાયેલા દિવસ " + st.filledCount + " • સરેરાશ હાજરી: કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "% • કુલ " + st.avgPerc + "% • ✓ હાજર  ✗ ગેરહાજર  ◐ રિસેસ બાદ ગેર  મો રિસેસ બાદ મોડા";
       subCell.font = stuExcelFont(true, true, 10, "FF475569");
       subCell.alignment = { horizontal: "center", vertical: "middle" };
       ws.getRow(2).height = 18;
       var headRow = ws.getRow(3);
+      var nowX = new Date();
       head.forEach(function(h, i) {
         var c = headRow.getCell(i + 1);
         c.value = h;
-        c.font = stuExcelFont(typeof h === "string", true, 10, "FFFFFFFF");
-        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A5F" } };
+        var isDayCol = i >= 14 && i < 14 + st.daysInMonth;
+        var dayNum = isDayCol ? i - 13 : 0;
+        var isTodayCol = isDayCol && st.year === nowX.getFullYear() && st.mon === nowX.getMonth() + 1 && dayNum === nowX.getDate();
+        var isSunCol = isDayCol && new Date(st.year, st.mon - 1, dayNum).getDay() === 0;
+        c.font = stuExcelFont(typeof h === "string", true, 10, isSunCol && !isTodayCol ? "FF881337" : "FF1E3A5F");
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isTodayCol ? "FFFEF08A" : (isSunCol ? "FFFFE4E6" : "FFDBEAFE") } };
         c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
         c.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
       });
-      headRow.height = 30;
+      headRow.height = 36;
       var widths = [7, 9, 26, 26, 22, 22, 22, 22, 14, 10, 10, 12, 14, 14];
-      for (var d2 = 1; d2 <= st.daysInMonth; d2++) widths.push(4.2);
+      for (var d2 = 1; d2 <= st.daysInMonth; d2++) widths.push(5.2);
       widths.push(9, 9, 9, 11, 11, 13);
       widths.forEach(function(wd, i) { ws.getColumn(i + 1).width = wd; });
       st.students.forEach(function(x, idx) {
@@ -3950,7 +4259,8 @@
           var gujText = ([2,4,6,8,9,10].indexOf(i) > -1 || v === "મો" || stuIsGuj(v));
           c.font = stuExcelFont(gujText, i === 2 || i === 3 || i === totalCols - 1 || i === totalCols - 5, 10,
             v === "✗" ? "FFDC2626" : (v === "◐" ? "FFD97706" : (v === "મો" ? "FF7C3AED" : "FF17263B")));
-          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isSun ? (alt ? "FFDBEAFE" : "FFF1F5F9") : (alt ? "FFEEF2FF" : "FFFFFFFF") } };
+          var isToday = isDay && st.year === nowX.getFullYear() && st.mon === nowX.getMonth() + 1 && (i - 13) === nowX.getDate();
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isToday ? (alt ? "FFFEF9C3" : "FFFEFCE8") : (isSun ? (alt ? "FFFFE4E6" : "FFFFF1F2") : (alt ? "FFEFF6FF" : "FFFFFFFF")) } };
           c.alignment = { horizontal: (i >= 2 && i <= 7) ? "left" : "center", vertical: "middle" };
           c.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
           if (i === 11 || i === 12 || i === 13) c.numFmt = "@";
@@ -3965,6 +4275,91 @@
       ws.printTitlesRow = "1:3";
       ws.oddFooter.center.text = "પાનું &P / &N";
       ws.oddFooter.center.font = "Hind Vadodara";
+
+      // 📊 સારાંશ શીટ: કુમાર-કન્યા, જાતિ/કેટેગરીવાર સંખ્યા અને હાજરી વિશ્લેષણ
+      var ws2 = wb.addWorksheet("સારાંશ");
+      ws2.properties.tabColor = "60A5FA";
+      [36, 14, 14, 14, 14, 18].forEach(function(wd, i) { ws2.getColumn(i + 1).width = wd; });
+      function sumTitle(row, text, size) {
+        ws2.mergeCells(row, 1, row, 6);
+        var c = ws2.getCell(row, 1);
+        c.value = text;
+        c.font = stuExcelFont(true, true, size || 12, "FF1E3A5F");
+        c.alignment = { horizontal: "left", vertical: "middle" };
+        ws2.getRow(row).height = size ? 22 : 19;
+      }
+      function sumTable(startRow, headers, rows, pctCols) {
+        headers.forEach(function(h, i) {
+          var c = ws2.getCell(startRow, i + 1);
+          c.value = h;
+          c.font = stuExcelFont(true, true, 10.5, "FF1E3A5F");
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDBEAFE" } };
+          c.alignment = { horizontal: i === 0 ? "left" : "center", vertical: "middle", wrapText: true };
+          c.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
+        });
+        ws2.getRow(startRow).height = 20;
+        rows.forEach(function(vals, r) {
+          var isTotal = vals[0] === "કુલ" || vals[0] === "ચાલુ વિદ્યાર્થી";
+          vals.forEach(function(v, i) {
+            var c = ws2.getCell(startRow + 1 + r, i + 1);
+            c.value = v;
+            c.font = stuExcelFont(typeof v === "string", isTotal || i === 0, 10.5, isTotal ? "FF1E3A5F" : "FF17263B");
+            c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isTotal ? "FFDBEAFE" : (r % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF") } };
+            c.alignment = { horizontal: i === 0 ? "left" : "center", vertical: "middle" };
+            c.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
+            if (pctCols && pctCols.indexOf(i) > -1 && typeof v === "number") c.numFmt = '0.0"%"';
+          });
+          ws2.getRow(startRow + 1 + r).height = 18;
+        });
+        return startRow + 1 + rows.length;
+      }
+      sumTitle(1, "📊 વર્ગ સારાંશ — " + grade + " • " + monthNames[st.mon - 1] + " " + st.year, 14);
+      sumTitle(2, "ચાલુ વિદ્યાર્થી " + st.activeCount + " (કુમાર " + st.boys + " • " + st.boysShare + "% | કન્યા " + st.girls + " • " + st.girlsShare + "%) • નામવાર હાજરી ભરાયેલા દિવસ " + st.filledCount + " • સરેરાશ હાજરી " + (st.filledCount ? st.avgPerc + "%" : "—") + " (કુમાર " + st.avgBoys + "% • કન્યા " + st.avgGirls + "%)", 10.5);
+      var rNext = 4;
+      sumTitle(rNext, "🧑‍🤝‍🧑 જાતિ / કેટેગરીવાર સંખ્યા (ચાલુ વિદ્યાર્થી)"); rNext++;
+      var catRows = st.categories.map(function(c) {
+        return [c.label, c.boys, c.girls, c.total, c.share, (st.filledCount && c.total ? c.avg : "—")];
+      });
+      catRows.push(["કુલ", st.boys, st.girls, st.activeCount, st.activeCount ? 100 : "—", st.filledCount ? st.avgPerc : "—"]);
+      rNext = sumTable(rNext, ["જાતિ / કેટેગરી", "કુમાર", "કન્યા", "કુલ", "પ્રમાણ", "સરેરાશ હાજરી"], catRows, [4, 5]) + 1;
+      sumTitle(rNext, "👦👧 કુમાર-કન્યા અને મહિનાની હિલચાલ"); rNext++;
+      rNext = sumTable(rNext, ["વિગત", "કુમાર", "કન્યા", "કુલ"], [
+        ["ચાલુ વિદ્યાર્થી", st.movement.active.boys, st.movement.active.girls, st.movement.active.total],
+        ["આ મહિનામાં નવા દાખલ", st.movement.newAdmissions.boys, st.movement.newAdmissions.girls, st.movement.newAdmissions.total],
+        ["આ મહિનામાં શાળા છોડી ગયેલા", st.movement.leftInMonth.boys, st.movement.leftInMonth.girls, st.movement.leftInMonth.total],
+        ["યાદીમાં કુલ છોડી ગયેલા", st.movement.leftTotal.boys, st.movement.leftTotal.girls, st.movement.leftTotal.total]
+      ], []) + 1;
+      sumTitle(rNext, "📈 હાજરી વિશ્લેષણ"); rNext++;
+      var insightRows = st.filledCount ? [
+        ["100% હાજરી વાળા", st.bands.full + " વિદ્યાર્થી"],
+        ["90% કે તેથી વધુ હાજરી", st.bands.ge90 + " વિદ્યાર્થી"],
+        ["75%થી 90% વચ્ચે હાજરી", st.bands.mid + " વિદ્યાર્થી"],
+        ["75%થી ઓછી હાજરી (ધ્યાન આપવું)", st.bands.low + " વિદ્યાર્થી"],
+        ["કુલ હાજર દિવસ", st.totals.presentDays],
+        ["કુલ ગેરહાજર દિવસ", st.totals.absentDays],
+        ["રિસેસ બાદ ગેરહાજર", st.totals.recessAbsent],
+        ["રિસેસ બાદ મોડા", st.totals.late],
+        ["સૌથી વધુ હાજરીનો દિવસ", stuDayLabel(st, st.bestDay) + " • " + (st.bestDay ? st.bestDay.perc : 0) + "%"],
+        ["સૌથી ઓછી હાજરીનો દિવસ", stuDayLabel(st, st.worstDay) + " • " + (st.worstDay ? st.worstDay.perc : 0) + "%"],
+        ["છેલ્લી નામવાર હાજરી", stuDayLabel(st, st.lastFilledDay)],
+        ["ધ્યાન આપવા જેવા વિદ્યાર્થી (75%થી ઓછી)", st.lowStudents.length ? st.lowStudents.map(function(x) { return stuDisplayName(x.s, data.lang || "gu") + " " + x.perc + "%"; }).join(" • ") : "કોઈ નથી"]
+      ] : [["નામવાર હાજરી", "આ મહિનામાં ભરાઈ નથી"]];
+      insightRows.forEach(function(vals, r) {
+        ws2.mergeCells(rNext + r, 1, rNext + r, 3);
+        ws2.mergeCells(rNext + r, 4, rNext + r, 6);
+        [1, 4].forEach(function(col, i) {
+          var c = ws2.getCell(rNext + r, col);
+          c.value = vals[i];
+          c.font = stuExcelFont(typeof vals[i] === "string", i === 1, 10.5, "FF17263B");
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: r % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF" } };
+          c.alignment = { horizontal: i === 0 ? "left" : "center", vertical: "middle" };
+          c.border = { top: { style: "thin", color: { argb: "FF94A3B8" } }, left: { style: "thin", color: { argb: "FF94A3B8" } }, bottom: { style: "thin", color: { argb: "FF94A3B8" } }, right: { style: "thin", color: { argb: "FF94A3B8" } } };
+        });
+        ws2.getRow(rNext + r).height = 18;
+      });
+      ws2.pageSetup = { orientation: "portrait", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+      ws2.pageMargins = { left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 };
+      ws2.printTitle = "વર્ગ સારાંશ";
       wb.xlsx.writeBuffer().then(function(buf) {
         var blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
         var a = document.createElement('a');
@@ -4735,6 +5130,7 @@
       };
 
       globalGradeData[formData.grade] = formData;
+      stuMonthLiveUpdate(formData.grade, formData.studentAbsent);
       document.getElementById("message").innerText = "⚡ માહિતી સેવ થઈ ગઈ!";
       document.getElementById("attendanceForm").reset();
       renderStudentAttendance("");
