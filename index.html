@@ -356,6 +356,15 @@
     .stu-btn.on-a { background:#dc2626; color:#fff; border-color:#dc2626; }
     .stu-btn.on-ra { background:#d97706; color:#fff; border-color:#d97706; }
     .stu-btn.on-rl { background:#7c3aed; color:#fff; border-color:#7c3aed; }
+    .stu-meal-tools { background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:9px 10px; margin-bottom:9px; }
+    .stu-meal-tools .info { font-size:12.5px; font-weight:700; color:#92400e; line-height:1.5; }
+    .stu-meal-tools .btns { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+    .stu-meal-tool-btn { width:auto !important; margin:0 !important; padding:6px 10px !important; font-size:12.5px !important; border-radius:20px !important; background:#ffffff; color:#92400e; box-shadow:none !important; border:1.5px solid #f59e0b; }
+    .stu-meal-btns { display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin-top:6px; }
+    .stu-meal-btn { width:auto !important; margin:0 !important; padding:5px 10px !important; font-size:12.5px !important; border-radius:20px !important; background:#ffffff; color:#94a3b8; box-shadow:none !important; border:1.5px dashed #cbd5e1; }
+    .stu-meal-btn.on-snack { background:#fef3c7; color:#92400e; border:1.5px solid #d97706; }
+    .stu-meal-btn.on-mdm { background:#dcfce7; color:#166534; border:1.5px solid #16a34a; }
+    .stu-meal-btn:disabled { opacity:.45; cursor:not-allowed; }
     .stu-wa-btn { width:auto !important; margin:7px 0 0 0 !important; padding:7px 12px !important; font-size:13px !important; border-radius:10px !important; background:#25d366; color:#fff; box-shadow:none !important; }
     .stu-call-btn { display:inline-block; margin:7px 0 0 0; padding:7px 12px; font-size:13px; font-weight:800; border-radius:10px; background:#0284c7; color:#fff !important; text-decoration:none; }
     .stu-call-mini { display:inline-block; text-decoration:none; font-weight:800; background:#e0f2fe; color:#0369a1 !important; }
@@ -1029,6 +1038,7 @@
 
           <div class="section section-mdm">
             <div class="section-title"><span class="step-badge">4</span>અલ્પાહાર અને MDM</div>
+            <div id="mealAutoNote" style="font-size:12.5px; font-weight:800; color:#15803d; margin:-4px 0 8px 0;"></div>
             <div class="row"><div class="col"><label>અલ્પાહાર લેનાર</label><input type="number" id="snack" class="roboto-num" required></div></div>
             <div class="row">
               <div class="col"><label>MDM કુમાર</label><input type="number" id="mdmBoys" class="roboto-num" oninput="calculateTotals()" required></div>
@@ -2661,20 +2671,63 @@
       try { localStorage.setItem('stuAttMode_' + activeDiseCode + '_' + grade, mode); } catch(e) {}
       renderStudentAttendance(grade);
     }
+    // 🍽️ અલ્પાહાર / મધ્યાહન ભોજન માર્ક: હાજર = બંને લીધેલા, રિસેસ ગેર = ફક્ત અલ્પાહાર, મોડા/ગેરહાજર = બંને નહીં
+    function stuDefaultMeal(students, absent) {
+      var meal = { snack: {}, mdm: {} };
+      (students || []).filter(function(s) { return !s.left; }).forEach(function(st) {
+        var status = (absent || {})[st.id] || "P";
+        if (status === "P" || status === "RA") meal.snack[st.id] = true;
+        if (status === "P") meal.mdm[st.id] = true;
+      });
+      return meal;
+    }
+    function stuMealFromServer(raw, students, absent) {
+      if (!raw || typeof raw !== "object") return stuDefaultMeal(students, absent);
+      var meal = { snack: {}, mdm: {} };
+      var activeIds = {};
+      (students || []).forEach(function(s) { if (!s.left) activeIds[s.id] = true; });
+      ["snack", "mdm"].forEach(function(kind) {
+        var list = raw[kind];
+        if (Object.prototype.toString.call(list) === "[object Array]") {
+          list.forEach(function(id) { if (activeIds[id] && (absent || {})[id] !== "A") meal[kind][id] = true; });
+        } else if (list && typeof list === "object") {
+          for (var id in list) if (list[id] && activeIds[id] && (absent || {})[id] !== "A") meal[kind][id] = true;
+        }
+      });
+      return meal;
+    }
+    function stuEnsureMeal(cache) {
+      if (cache && !cache.meal) cache.meal = stuDefaultMeal(cache.students || [], cache.absent || {});
+      return cache ? cache.meal : { snack: {}, mdm: {} };
+    }
+    function stuMealCounts(cache) {
+      var meal = stuEnsureMeal(cache);
+      var out = { snack: 0, mdmBoys: 0, mdmGirls: 0, mdmTotal: 0 };
+      (cache.students || []).filter(function(s) { return !s.left; }).forEach(function(st) {
+        if ((cache.absent[st.id] || "P") === "A") return;
+        if (meal.snack[st.id]) out.snack++;
+        if (meal.mdm[st.id]) {
+          out.mdmTotal++;
+          if (st.gender === "કન્યા") out.mdmGirls++; else out.mdmBoys++;
+        }
+      });
+      return out;
+    }
     function stuEnsureGradeCache(grade) {
       if (studentGradeCache[grade]) return;
-      studentGradeCache[grade] = { loading: true, students: [], absent: {}, wa: {} };
+      studentGradeCache[grade] = { loading: true, students: [], absent: {}, wa: {}, meal: null };
       google.script.run
         .withSuccessHandler(function(res) {
           if (res && res.success) {
-            studentGradeCache[grade] = { students: stuSort(res.students || []), absent: res.todayAbsent || {}, wa: res.waToday || {}, lang: res.lang || stuLangForGrade(grade) };
+            var stuList = stuSort(res.students || []);
+            studentGradeCache[grade] = { students: stuList, absent: res.todayAbsent || {}, wa: res.waToday || {}, meal: stuMealFromServer(res.todayMeal, stuList, res.todayAbsent || {}), lang: res.lang || stuLangForGrade(grade) };
           } else {
-            studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
+            studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {}, meal: null };
           }
           if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
         })
         .withFailureHandler(function() {
-          studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {} };
+          studentGradeCache[grade] = { error: true, students: [], absent: {}, wa: {}, meal: null };
           if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
         })
         .getStudentGradeData(activeDiseCode, grade);
@@ -2692,7 +2745,7 @@
       // 🔢 ફક્ત આંકડા: નામવાર યાદી નહીં ખુલે, નીચે સંખ્યા જાતે ભરવાની રહેશે
       if (stuAttMode(grade) === "numbers") {
         sumEl.innerText = "(ફક્ત આંકડા)";
-        listEl.innerHTML = "<div style='background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:12px; padding:10px 12px; font-size:13.5px; font-weight:700; color:#075985;'>🔢 તમે ફક્ત આંકડા ભરવાની રીત પસંદ કરી છે. નીચે <b>રજિસ્ટર સંખ્યા</b> અને <b>હાજર સંખ્યા</b> અગાઉની જેમ જાતે ભરી દો, નામવાર હાજરી પૂરવાની જરૂર નથી.<br><span style='font-weight:600; color:#475569;'>નામવાર પૂરવી હોય તો ઉપર 👥 વાળું બટન દબાવો. આ પસંદગી આ વર્ગ માટે યાદ રહેશે.</span></div>";
+        listEl.innerHTML = "<div style='background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:12px; padding:10px 12px; font-size:13.5px; font-weight:700; color:#075985;'>🔢 તમે ફક્ત આંકડા ભરવાની રીત પસંદ કરી છે. નીચે <b>રજિસ્ટર સંખ્યા</b>, <b>હાજર સંખ્યા</b>, <b>અલ્પાહાર</b> અને <b>MDM</b> સંખ્યા અગાઉની જેમ જાતે ભરી દો, નામવાર હાજરી પૂરવાની જરૂર નથી.<br><span style='font-weight:600; color:#475569;'>નામવાર પૂરવી હોય તો ઉપર 👥 વાળું બટન દબાવો. આ પસંદગી આ વર્ગ માટે યાદ રહેશે.</span></div>";
         stuUnlockCounts();
         stuEnsureGradeCache(grade);
         return;
@@ -2723,7 +2776,14 @@
       }
 
       var absentCount = 0;
-      var html = "";
+      var meal = stuEnsureMeal(cache);
+      var mealCounts = stuMealCounts(cache);
+      var html = "<div class='stu-meal-tools'><div class='info'>🍽️ <b>અલ્પાહાર અને મધ્યાહન ભોજન:</b> હાજર વિદ્યાર્થી બંને લીધેલા ગણાય છે. જેણે ન લીધું હોય એના નામ નીચેનું બટન દબાવીને કાઢી નાખો. સંખ્યા નીચે આપોઆપ ભરાઈ જશે.</div>"
+        + "<div class='btns'>"
+        + "<button type='button' class='stu-meal-tool-btn' onclick=\"setAllStudentMeal(" + stuJs(grade) + ",'snack')\">🥛 બધા હાજરને અલ્પાહાર ✓</button>"
+        + "<button type='button' class='stu-meal-tool-btn' onclick=\"setAllStudentMeal(" + stuJs(grade) + ",'mdm')\">🍛 બધા હાજરને મધ્યાહન ભોજન ✓</button>"
+        + "<button type='button' class='stu-meal-tool-btn' onclick=\"clearStudentMeal(" + stuJs(grade) + ")\">↩️ બંને માર્ક સાફ કરો</button>"
+        + "</div></div>";
       var lang = stuLangForGrade(grade);
       activeStudents.forEach(function(st, idx) {
         var status = cache.absent[st.id] || "P";
@@ -2741,6 +2801,15 @@
         html += "<button type='button' class='stu-btn" + (status === "RA" ? " on-ra" : "") + "' onclick=\"setStudentStatus(" + stuJs(grade) + "," + stuJs(st.id) + ",'RA')\">🕐 રિસેસ બાદ ગેર</button>";
         html += "<button type='button' class='stu-btn" + (status === "RL" ? " on-rl" : "") + "' onclick=\"setStudentStatus(" + stuJs(grade) + "," + stuJs(st.id) + ",'RL')\">⏰ મોડા આવ્યા</button>";
         html += "</div>";
+        var snackOn = status !== "A" && !!meal.snack[st.id];
+        var mdmOn = status !== "A" && !!meal.mdm[st.id];
+        html += "<div class='stu-meal-btns'>";
+        html += "<button type='button' class='stu-meal-btn" + (snackOn ? " on-snack" : "") + "'" + (status === "A" ? " disabled" : "")
+          + " onclick=\"toggleStudentMeal(" + stuJs(grade) + "," + stuJs(st.id) + ",'snack')\">🥛 અલ્પાહાર " + (snackOn ? "✓" : "—") + "</button>";
+        html += "<button type='button' class='stu-meal-btn" + (mdmOn ? " on-mdm" : "") + "'" + (status === "A" ? " disabled" : "")
+          + " onclick=\"toggleStudentMeal(" + stuJs(grade) + "," + stuJs(st.id) + ",'mdm')\">🍛 મધ્યાહન ભોજન " + (mdmOn ? "✓" : "—") + "</button>";
+        if (status === "A") html += "<span style='font-size:12px; font-weight:700; color:#b91c1c;'>ગેરહાજર, ભોજન નહીં</span>";
+        html += "</div>";
         if (status !== "P") {
           var wa = cache.wa[st.id];
           if (st.mobile && st.mobile.length === 10) {
@@ -2756,15 +2825,18 @@
         html += "</div>";
       });
       listEl.innerHTML = html;
-      sumEl.innerText = "(કુલ " + activeStudents.length + " • હાજર " + (activeStudents.length - absentCount) + " • ગેરહાજર " + absentCount + ")";
+      sumEl.innerText = "(કુલ " + activeStudents.length + " • હાજર " + (activeStudents.length - absentCount) + " • ગેરહાજર " + absentCount
+        + " • અલ્પાહાર " + mealCounts.snack + " • MDM " + mealCounts.mdmTotal + ")";
       stuSyncCounts(grade);
     }
 
     function stuUnlockCounts() {
-      ['regBoys', 'regGirls', 'preBoys', 'preGirls'].forEach(function(id) {
+      ['regBoys', 'regGirls', 'preBoys', 'preGirls', 'snack', 'mdmBoys', 'mdmGirls'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el && viewMode !== "HISTORY") { el.readOnly = false; el.classList.remove('readonly'); }
       });
+      var note = document.getElementById('mealAutoNote');
+      if (note) note.innerText = "";
     }
     function stuSyncCounts(grade) {
       var cache = studentGradeCache[grade];
@@ -2775,21 +2847,60 @@
         if (st.gender === "કન્યા") { rG++; if (!absent) pG++; }
         else { rB++; if (!absent) pB++; }
       });
+      var mealCounts = stuMealCounts(cache);
       document.getElementById('regBoys').value = rB;
       document.getElementById('regGirls').value = rG;
       document.getElementById('preBoys').value = pB;
       document.getElementById('preGirls').value = pG;
-      ['regBoys', 'regGirls', 'preBoys', 'preGirls'].forEach(function(id) {
+      document.getElementById('snack').value = mealCounts.snack;
+      document.getElementById('mdmBoys').value = mealCounts.mdmBoys;
+      document.getElementById('mdmGirls').value = mealCounts.mdmGirls;
+      ['regBoys', 'regGirls', 'preBoys', 'preGirls', 'snack', 'mdmBoys', 'mdmGirls'].forEach(function(id) {
         var el = document.getElementById(id);
         el.readOnly = true; el.classList.add('readonly');
       });
+      var note = document.getElementById('mealAutoNote');
+      if (note) note.innerText = "✓ નામવાર માર્ક પરથી આપોઆપ ભરાય છે (અલ્પાહાર " + mealCounts.snack + " • MDM કુમાર " + mealCounts.mdmBoys + " • કન્યા " + mealCounts.mdmGirls + ")";
       calculateTotals();
     }
     function setStudentStatus(grade, id, status) {
       var cache = studentGradeCache[grade];
       if (!cache) return;
+      var oldStatus = cache.absent[id] || "P";
+      var meal = stuEnsureMeal(cache);
       if (status === "P") delete cache.absent[id];
       else cache.absent[id] = status;
+      if (oldStatus !== status) {
+        if (status === "A") { delete meal.snack[id]; delete meal.mdm[id]; }
+        else if (status === "RA") { meal.snack[id] = true; delete meal.mdm[id]; }
+        else if (status === "RL") { delete meal.snack[id]; delete meal.mdm[id]; }
+        else if (status === "P") { meal.snack[id] = true; meal.mdm[id] = true; }
+      }
+      renderStudentAttendance(grade);
+    }
+    function toggleStudentMeal(grade, id, kind) {
+      var cache = studentGradeCache[grade];
+      if (!cache || (cache.absent[id] || "P") === "A") return;
+      var meal = stuEnsureMeal(cache);
+      if (meal[kind][id]) delete meal[kind][id];
+      else meal[kind][id] = true;
+      renderStudentAttendance(grade);
+    }
+    function setAllStudentMeal(grade, kind) {
+      var cache = studentGradeCache[grade];
+      if (!cache) return;
+      var meal = stuEnsureMeal(cache);
+      cache.students.filter(function(s) { return !s.left; }).forEach(function(st) {
+        var status = cache.absent[st.id] || "P";
+        if (kind === "snack" && (status === "P" || status === "RA")) meal.snack[st.id] = true;
+        if (kind === "mdm" && status === "P") meal.mdm[st.id] = true;
+      });
+      renderStudentAttendance(grade);
+    }
+    function clearStudentMeal(grade) {
+      var cache = studentGradeCache[grade];
+      if (!cache) return;
+      cache.meal = { snack: {}, mdm: {} };
       renderStudentAttendance(grade);
     }
     function collectStudentAbsent(grade) {
@@ -2800,6 +2911,19 @@
       var activeIds = {};
       cache.students.forEach(function(s) { if (!s.left) activeIds[s.id] = true; });
       for (var k in cache.absent) if (activeIds[k]) out[k] = cache.absent[k];
+      return out;
+    }
+    function collectStudentMeal(grade) {
+      if (stuAttMode(grade) === "numbers") return null;
+      var cache = studentGradeCache[grade];
+      if (!cache || cache.error || cache.loading || !cache.students.length) return null;
+      var meal = stuEnsureMeal(cache);
+      var out = { snack: [], mdm: [] };
+      cache.students.filter(function(s) { return !s.left; }).forEach(function(st) {
+        if ((cache.absent[st.id] || "P") === "A") return;
+        if (meal.snack[st.id]) out.snack.push(st.id);
+        if (meal.mdm[st.id]) out.mdm.push(st.id);
+      });
       return out;
     }
 
@@ -3249,7 +3373,7 @@
         cache.students.forEach(function(s) {
           if (s.id === teacherEditingId) {
             for (var k in fields) s[k] = fields[k];
-            if (leftDate) { s.left = true; delete cache.absent[s.id]; }
+            if (leftDate) { s.left = true; delete cache.absent[s.id]; var m1 = stuEnsureMeal(cache); delete m1.snack[s.id]; delete m1.mdm[s.id]; }
           }
         });
       } else {
@@ -3257,6 +3381,7 @@
         fields.left = !!leftDate;
         fields.roll = leftDate ? "" : String(teacherActiveList().length + 1);
         cache.students.push(fields);
+        if (!leftDate) { var m2 = stuEnsureMeal(cache); m2.snack[fields.id] = true; m2.mdm[fields.id] = true; }
       }
       var wasEdit = !!teacherEditingId;
       cancelTeacherStudentForm();
@@ -5126,6 +5251,7 @@
         preBoys: document.getElementById('preBoys').value, preGirls: document.getElementById('preGirls').value,
         snack: document.getElementById('snack').value, mdmBoys: document.getElementById('mdmBoys').value, mdmGirls: document.getElementById('mdmGirls').value,
         studentAbsent: collectStudentAbsent(document.getElementById('grade').value),
+        studentMeal: collectStudentMeal(document.getElementById('grade').value),
         sign: signData 
       };
 
