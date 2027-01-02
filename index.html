@@ -3225,6 +3225,39 @@
       }
       wrap.innerHTML = html;
     }
+    // શાળા છોડી ગયેલા બાદ કરીને રિપોર્ટની રજિસ્ટર સંખ્યા તરત સુધારવી
+    function stuActiveCounts(students) {
+      var todayKey = stuDateKey(getTodayDDMMYYYY());
+      var rB = 0, rG = 0;
+      (students || []).forEach(function(s) {
+        var leftKey = stuDateKey(s.leftDate || "");
+        var active = (!s.left && !leftKey) || (leftKey && leftKey > todayKey);
+        if (!active) return;
+        if (stuGenderNorm(s.gender) === "કન્યા") rG++; else rB++;
+      });
+      return { regBoys: rB, regGirls: rG };
+    }
+    function stuApplyRegisterToReport(grade, students) {
+      if (!grade || !globalGradeData[grade]) return;
+      var counts = stuActiveCounts(students);
+      var row = globalGradeData[grade];
+      var dB = counts.regBoys - (Number(row.regBoys) || 0);
+      var dG = counts.regGirls - (Number(row.regGirls) || 0);
+      if (!dB && !dG) return;
+      row.regBoys = String(counts.regBoys);
+      row.regGirls = String(counts.regGirls);
+      var isUpper = /[૬૭૮678]/.test(grade);
+      var totalKeys = isUpper
+        ? ["ધોરણ ૬ થી ૮ કુલ", "ધોરણ બા.વા. થી ૮ કુલ"]
+        : ["બાલવાટિકા થી ૫ કુલ", "ધોરણ બા.વા. થી ૮ કુલ"];
+      totalKeys.forEach(function(k) {
+        var tr = globalGradeData[k];
+        if (!tr) return;
+        tr.regBoys = String(Math.max(0, (Number(tr.regBoys) || 0) + dB));
+        tr.regGirls = String(Math.max(0, (Number(tr.regGirls) || 0) + dG));
+      });
+      renderChart();
+    }
     function saveTeacherGradeList(doneMsg) {
       var grade = teacherManageGrade;
       var cache = studentGradeCache[grade];
@@ -3238,6 +3271,7 @@
           if (res && res.success) {
             cache.students = stuSort(res.students || ordered);
             cache.lang = res.lang || cache.lang;
+            stuApplyRegisterToReport(grade, cache.students);
             msg.innerHTML = "<span style='color:#15803d;'>" + stuEsc(doneMsg || res.message) + "</span>";
             renderTeacherStudentList();
             if (document.getElementById('grade').value === grade) renderStudentAttendance(grade);
@@ -3530,6 +3564,12 @@
           if (res && res.success) {
             studentListAll = students;
             studentGradeCache = {};
+            var byGrade = {};
+            students.forEach(function(s) {
+              if (!byGrade[s.grade]) byGrade[s.grade] = [];
+              byGrade[s.grade].push(s);
+            });
+            Object.keys(byGrade).forEach(function(g) { stuApplyRegisterToReport(g, byGrade[g]); });
             msg.innerHTML = "<span style='color:#15803d;'>" + stuEsc(doneMsg || res.message) + "</span>";
             renderStudentListTable();
             var g = document.getElementById('grade').value;
